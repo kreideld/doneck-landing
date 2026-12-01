@@ -1,0 +1,77 @@
+.doneck-container {
+  width: min(calc(100% - (var(--doneck-container-horizontal-margin) * 2)), var(--doneck-container-width));
+  margin-inline: auto;
+}
+
+.doneck-sub-container {
+  width: min(100%, var(--doneck-sub-container-width));
+  margin-inline: auto;
+}
+
+.doneck-text-section {
+  width: min(100%, var(--doneck-text-section-width));
+  margin-inline: auto;
+}
+
+.doneck-main {
+  position: relative;
+  section {
+    contain: layout style;
+  }
+}
+
+.doneck-section-bottom-line {
+  border-bottom: var(--doneck-section-border-width) solid var(--doneck-section-border-color);
+}
+
+.doneck-section-title {
+  font-size: var(--doneck-category-header-fs);
+  line-height: var(--doneck-category-header-lh);
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.doneck-section-sub-title {
+  font-size: var(--doneck-category-sub-header-fs);
+  line-height: var(--doneck-category-sub-header-lh);
+  text-align: center;
+  /*text-transform: uppercase;*/
+}
+
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.js .reveal {
+  opacity: 0;
+  filter: blur(7px);
+  transform: translateY(64px) scale(0.985);
+  transition:
+    opacity var(--doneck-motion) ease var(--d, 0ms),
+    filter var(--doneck-motion-slow) var(--doneck-ease-out) var(--d, 0ms),
+    transform var(--doneck-motion-slow) var(--doneck-ease-out) var(--d, 0ms);
+}
+
+.js .reveal--right {
+  transform: translateX(110px) scale(0.975);
+}
+
+.js .reveal--left {
+  transform: translateX(-110px) scale(0.975);
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  filter: none;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}

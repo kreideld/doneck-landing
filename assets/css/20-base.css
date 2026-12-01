@@ -1,0 +1,57 @@
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+    overscroll-behavior-y: contain;
+  }
+}
+
+html {
+  overflow-x: clip;
+  /* scroll-padding-top: 88px; */
+  overscroll-behavior-y: contain;
+}
+
+body {
+  min-width: 0;
+  background-color: #000000;
+  overscroll-behavior-y: contain;
+}
+
+.doneck-category-page {
+  overflow: clip;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--doneck-bg);
+  color: var(--doneck-ink);
+  font-family: var(--doneck-font-body);
+  font-size: var(--doneck-fs-body);
+  line-height: var(--doneck-lh-body);
+}
+
+.doneck-category-page :where(h1, h2, h3) {
+  font-family: var(--doneck-font-heading);
+  font-weight: 700;
+}
+
+.doneck-category-page :where(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.doneck-category-page :where(button) {
+  border: 0;
+  background: none;
+}
+
+.doneck-category-page :where(a, button):focus-visible {
+  outline: 3px solid var(--doneck-focus);
+  outline-offset: 4px;
+}
+
+.doneck-category-page :where(img, video) {
+  width: 100%;
+}
+
+.doneck-category-page ::selection {
+  background: var(--doneck-white);
+  color: var(--doneck-black);
+}

@@ -1,0 +1,78 @@
+.doneck-category-page {
+  --doneck-white: #ffffff;
+  --doneck-black: #000000;
+  --doneck-ink: #f5f5f5;
+  --doneck-ink-muted: #bdbdbd;
+  --doneck-paper: #ffffff;
+  --doneck-paper-ink: #080808;
+  --doneck-line: #626262;
+  --doneck-blue-glow: #002948;
+  --doneck-orange-glow: #54220e;
+  --doneck-hero-shade-soft: rgba(0, 0, 0, 0.45);
+  --doneck-hero-shade-strong: rgba(0, 0, 0, 0.54);
+  --doneck-header-glass: rgba(0, 0, 0, 0.35);
+  --doneck-glow-artefact: rgba(103, 43, 15, 0.58);
+  --doneck-glow-point: rgba(0, 52, 85, 0.72);
+  --doneck-glow-video-blue: rgba(0, 46, 79, 0.74);
+  --doneck-glow-video-orange: rgba(74, 28, 10, 0.5);
+  --doneck-glow-code-orange: rgba(80, 31, 10, 0.55);
+  --doneck-glow-code-blue: rgba(0, 42, 72, 0.58);
+  --doneck-border-soft: rgba(255, 255, 255, 0.8);
+
+  --doneck-font-body: "Roboto", sans-serif;
+  --doneck-fs-body: 24px;
+  --doneck-lh-body: 28px;
+  --doneck-text-white: var(--doneck-white);
+  --doneck-text-black: var(--doneck-black);
+
+  --doneck-category-header-fs: 46px;
+  --doneck-category-header-lh: 50px;
+  --doneck-category-header-weight: 700;
+
+  --doneck-category-sub-header-fs: 32px;
+  --doneck-category-sub-header-lh: 36px;
+  --doneck-category-sub-header-weight: 500;
+
+  --doneck-container-width: 1440px;
+  --doneck-container-horizontal-margin: 20px;
+  --doneck-sub-container-width: 994px;
+  --doneck-text-section-width: 468px;
+  --doneck-section-space: clamp(2rem, 10vw, 1rem);
+  --doneck-radius: clamp(1.75rem, 1.4vw, 2rem);
+  --doneck-focus: #fff;
+  --doneck-motion-fast: 240ms;
+  --doneck-motion: 700ms;
+  --doneck-motion-slow: 920ms;
+  --doneck-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --doneck-bg: #252525;
+
+  --doneck-section-border-color: #acacac;
+  --doneck-section-border-width: 1px;
+
+  --doneck-font-heading: var(--doneck-font-body);
+
+  --doneck-tablet-width: 1024px;
+  --doneck-mobile-width: 767px;
+
+  color-scheme: dark;
+
+  @media (max-width: 1024px) {
+    --doneck-fs-body: 20px;
+    --doneck-lh-body: 26px;
+    --doneck-category-header-fs: 40px;
+    --doneck-category-header-lh: 44px;
+    --doneck-category-sub-header-fs: 28px;
+    --doneck-category-sub-header-lh: 32px;
+  }
+
+  @media (max-width: 767px) {
+    --doneck-fs-body: 16px;
+    --doneck-lh-body: 22px;
+    --doneck-category-header-fs: 32px;
+    --doneck-category-header-lh: 36px;
+    --doneck-category-sub-header-fs: 22px;
+    --doneck-category-sub-header-lh: 26px;
+    --doneck-section-space: 2.5rem;
+  }
+}

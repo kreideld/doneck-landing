@@ -1,0 +1,20 @@
+{
+  "name": "DONECK",
+  "short_name": "DONECK",
+  "description": "Лімітована серія годинників, присвячена ураженню крейсера «Москва». У безелі — алюміній, з якого зроблено ракети «Донецьк».",
+  "lang": "uk",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#0c0d10",
+  "theme_color": "#0c0d10",
+  "icons": [
+    {
+      "src": "./assets/favicon/kleynod-favicon.png",
+      "sizes": "109x110",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

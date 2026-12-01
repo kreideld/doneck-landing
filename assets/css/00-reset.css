@@ -1,0 +1,309 @@
+/* Document defaults */
+
+:root {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -moz-tab-size: 4;
+  tab-size: 4;
+  interpolate-size: allow-keywords;
+}
+
+:where(html) {
+  line-height: 1.5;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  hanging-punctuation: first allow-end last;
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+:where(body) {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Global box model and spacing */
+
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(*) {
+  margin: 0;
+}
+
+/* Text flow and readable defaults */
+
+:where(body, h1, h2, h3, h4, h5, h6, p, li, figure, figcaption, blockquote, dl, dd) {
+  overflow-wrap: break-word;
+}
+
+:where(p, li, figcaption, blockquote) {
+  text-wrap: pretty;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+}
+
+:where(a) {
+  color: inherit;
+  text-decoration-skip-ink: auto;
+}
+
+:where(abbr[title]) {
+  border-bottom: none;
+  text-decoration: underline dotted;
+}
+
+:where(b, strong) {
+  font-weight: bolder;
+}
+
+:where(cite) {
+  font-style: inherit;
+}
+
+:where(code, kbd, samp, pre) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 1em;
+}
+
+:where(pre) {
+  overflow: auto;
+}
+
+:where(small) {
+  font-size: 80%;
+}
+
+:where(sub, sup) {
+  position: relative;
+  font-size: 75%;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+:where(sub) {
+  bottom: -0.25em;
+}
+
+:where(sup) {
+  top: -0.5em;
+}
+
+/* Lists */
+
+:where(ul, ol) {
+  padding: 0;
+}
+
+:where(ul[role="list"], ol[role="list"]) {
+  list-style: none;
+}
+
+/* Embedded and replaced content */
+
+:where(img, picture, svg, video, canvas, audio, iframe, embed, object) {
+  display: block;
+  max-width: 100%;
+}
+
+:where(img, picture, video, canvas, svg) {
+  height: auto;
+}
+
+:where(img) {
+  border-style: none;
+}
+
+/*:where(svg) {
+  fill: currentColor;
+}*/
+
+/* Tables and rules */
+
+:where(table) {
+  border-collapse: collapse;
+  border-color: currentColor;
+}
+
+:where(caption) {
+  text-align: inherit;
+}
+
+:where(hr) {
+  height: 0;
+  color: inherit;
+}
+
+/* Form controls */
+
+:where(button, input, optgroup, select, textarea) {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+
+:where(button, select) {
+  text-transform: none;
+}
+
+:where(button, [role="button"], input[type="button"], input[type="reset"], input[type="submit"], label[for], select, summary) {
+  cursor: pointer;
+}
+
+:where(:disabled) {
+  cursor: not-allowed;
+}
+
+:where(button, input[type="button"], input[type="reset"], input[type="submit"]) {
+  -webkit-appearance: button;
+}
+
+:where(textarea) {
+  resize: vertical;
+}
+
+:where(textarea:not([rows])) {
+  min-height: 10em;
+}
+
+:where(fieldset) {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+:where(legend) {
+  padding: 0;
+}
+
+:where(progress) {
+  vertical-align: baseline;
+}
+
+:where(::placeholder) {
+  color: inherit;
+  opacity: 0.6;
+}
+
+:where(::file-selector-button) {
+  font: inherit;
+}
+
+/* WebKit input fixes */
+
+:where(::-webkit-search-decoration, ::-webkit-search-cancel-button) {
+  -webkit-appearance: none;
+}
+
+:where(::-webkit-file-upload-button) {
+  -webkit-appearance: button;
+  font: inherit;
+}
+
+/* Interactive states */
+
+:where([hidden]:not([hidden="until-found"])) {
+  display: none !important;
+}
+
+:where(summary) {
+  display: list-item;
+}
+
+:where(dialog) {
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 2rem);
+}
+
+:where([popover]) {
+  inset: auto;
+}
+
+:where(dialog:not([open]), [popover]:not(:popover-open)) {
+  display: none;
+}
+
+:where(:target) {
+  scroll-margin-block: 5rem;
+}
+
+/* RESET DICI TEHEME STYLES */
+body {
+  overflow: visible !important;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+    color: #fff;
+    letter-spacing: 0;
+  }
+  h3 {
+    font-size: 1.17em;
+  }
+  .page-header-block.dici-custom-image {
+    display: none;
+  }
+  .site-content {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    max-width: unset;
+  }
+  .dici-elementor-header {
+    background: #fff;
+  }
+  .doneck-time {
+    color: var(--doneck-paper-ink);
+    background: var(--doneck-paper);
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      color: var(--doneck-paper-ink);
+    }
+  }
+  .doneck-tech-details,
+  .doneck-details,
+  .doneck-detail-card {
+    h1,
+    h2,
+    h3 {
+      color: var(--doneck-paper-ink);
+    }
+  }
+}
+
+/* Respect reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  :where(html:focus-within) {
+    scroll-behavior: auto;
+  }
+
+  :where(*, *::before, *::after) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
