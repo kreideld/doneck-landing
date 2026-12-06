@@ -45,6 +45,11 @@
   --doneck-motion-slow: 920ms;
   --doneck-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
+  /* Збірка орнаменту-вишиванки (doneck-mosaic): fade-in одного елемента.
+     Значення погоджені із затримками хвилі в MOSAIC_CONFIG (main.js) */
+  --doneck-mosaic-fade: 552ms; /* 480 × 1.15 — плавніше */
+  --doneck-mosaic-ease: cubic-bezier(0.33, 0, 0.2, 1);
+
   --doneck-bg: #252525;
 
   --doneck-section-border-color: #acacac;

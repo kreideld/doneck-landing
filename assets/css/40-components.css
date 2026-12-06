@@ -180,6 +180,7 @@
     gap: clamp(2.5rem, 5vw, 4.5rem);
     position: relative;
   }
+  /* Орнамент-вишиванка збирається радіальною хвилею вище по сторінці */
   .doneck-time__icon-logo{
       position: absolute;
       top: 0;
@@ -252,6 +253,104 @@
           margin: 1rem 0;
       }
   }
+
+  /* Шар орнаменту-мозаїки за годинником у третьому блоці композиції */
+  .doneck-heritage__composition-item.item-3 {
+    position: relative;
+  }
+
+  .doneck-heritage__composition-item.item-3 > img {
+    position: relative;
+    z-index: 1;
+  }
+
+  .doneck-heritage__composition-item.item-3 .doneck-buy-btn {
+    position: relative;
+    z-index: 1;
+  }
+
+  .doneck-heritage__ornament {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    /* На десктопі зірка виступає за силует годинника, як у вихідному макеті.
+       Третя межа не дає променям виходити за край вʼюпорта на ширинах
+       1025–1100px, де сабконтейнер щільно прилягає до краю екрана. */
+    width: min(140%, 720px, calc(100% + (100vw - var(--doneck-sub-container-width)) - 24px));
+    transform: translate(-50%, -50%);
+    z-index: 0;
+  }
+}
+
+/* Орнамент-вишиванка: точна векторна збірка (doneck-mosaic).
+   Розмічення: figure.doneck-mosaic[data-mosaic][data-mosaic-vector] —
+   скрипт підтягує SVG і збирає його елементи радіальною хвилею.
+   Фігура тримає пропорції орнаменту сама (aspect-ratio), бо растрового
+   зображення в розмітці більше немає. */
+.doneck-mosaic {
+  position: relative;
+  display: block;
+  margin: 0;
+  aspect-ratio: 672 / 666;
+  /* Декоративний шар: не блокує виділення тексту й кліки по елементах під ним */
+  pointer-events: none;
+}
+
+/* Резервний варіант: SVG звичайним зображенням (no-JS через noscript
+   або збій скрипта) */
+.doneck-mosaic__fallback {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Векторний шар із точних контурів. Легка тінь лише на світлому тлі секції
+   «Час гартує пам'ять»: на темному heritage вона непомітна, а постійна
+   растеризація тіні на 480 анімованих контурах недешева. */
+.doneck-mosaic__vector {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.doneck-time__icon-logo .doneck-mosaic__vector {
+  filter: drop-shadow(0 1px 1.2px rgba(0, 0, 0, 0.22));
+}
+
+.doneck-mosaic__cube {
+  opacity: 0;
+  transition: opacity var(--doneck-mosaic-fade) var(--doneck-mosaic-ease);
+  transition-delay: var(--d, 0ms);
+}
+
+/* Мікро-scale лише там, де є transform-box: fill-box (масштаб навколо власного
+   центру елемента); старіші браузери без цієї підтримки отримають чистий fade. */
+@supports (transform-box: fill-box) {
+  .doneck-mosaic__cube {
+    transform: scale(0.92);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity var(--doneck-mosaic-fade) var(--doneck-mosaic-ease),
+      transform var(--doneck-mosaic-fade) var(--doneck-mosaic-ease);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .doneck-mosaic.is-assembled .doneck-mosaic__cube {
+    transform: scale(1);
+  }
+}
+
+.doneck-mosaic.is-assembled .doneck-mosaic__cube {
+  opacity: 1;
+}
+
+/* Статичний режим (reduced-motion або старі браузери): усе одразу видимо */
+.doneck-mosaic.is-static .doneck-mosaic__cube {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 
 /* Відеоплеєри */
@@ -1206,6 +1305,11 @@
       align-items: flex-start;
       /* min-height: 520px; */
     }
+
+    /* На вузьких екранах зірка лишається в межах блоку, щоб не підрізатись */
+    .doneck-heritage__ornament {
+      width: 100%;
+    }
   }
 
   /* DEPRICATED */
@@ -1366,6 +1470,12 @@
       min-height: 0;
       flex-direction: column;
       margin-bottom: 0;
+    }
+
+    /* У колонці годинник (власна ширина 668px) центруємо, поки контейнер
+       ширший за нього — інакше блок притиснутий ліворуч із порожниною справа */
+    .doneck-heritage__composition-item.item-3 {
+      align-self: center;
     }
 
     .doneck-heritage__copy {
@@ -1609,6 +1719,13 @@
       opacity: 1;
       filter: none;
       transform: none;
+    }
+
+    /* Мозаїка: без анімації показуємо готовий орнамент одразу */
+    .doneck-mosaic__cube {
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 }

@@ -515,6 +515,32 @@ Temporary CTA routes:
 
 Do not replace them with invented IDs.
 
+### Ornament mosaic (doneck-mosaic)
+
+Each `figure.doneck-mosaic[data-mosaic][data-mosaic-vector]` is a decorative
+`aria-hidden` ornament. JS fetches the SVG named by `data-mosaic-vector`
+(`assets/images/doneck-vyshyvanka.svg`), sanitizes it (strips `<script>` and
+`on*` attributes), appends it, and staggers radial assembly delays via
+`getBBox()` distances and `--d`. CSS owns the fade through
+`--doneck-mosaic-fade` / `--doneck-mosaic-ease` (`10-tokens.css`); the
+delays come from `MOSAIC_CONFIG` in `main.js`.
+
+Trigger contract:
+
+- assembly is observed on the local composition container
+  (`.doneck-time__facts` or the heritage `.item-3`), never on the whole
+  section, so mobile assembly does not finish off-screen;
+- figures whose build resolves after their container already intersected
+  assemble immediately through `mosaicTriggered`;
+- `is-static` shows everything at once for reduced motion, missing
+  `IntersectionObserver`, or any fetch/parse failure;
+- any build failure falls back to the same SVG through `<img>`
+  (`injectMosaicFallbackImage`), and `<noscript>` keeps a static image.
+
+The desktop ornament is `min(140%, 720px)` of the watch column with an
+additional viewport guard so the rays never clip at `1025–1100px`; at
+`1024px` and below it is `width: 100%` by design.
+
 ### Details scroller
 
 `[data-drag-scroller]` relies on native overflow and scroll-snap first.

@@ -19,6 +19,13 @@
     defaultItemLabel: "модель",
     swipeThreshold: 48,
   });
+  // Тривалість і крива fade-in елемента мозаїки живуть у CSS-токенах
+  // --doneck-mosaic-fade / --doneck-mosaic-ease (10-tokens.css), бо анімацію
+  // веде саме CSS; тут лише затримки радіальної хвилі.
+  const MOSAIC_CONFIG = Object.freeze({
+    radialSpan: 1012, // тривалість радіальної хвилі збірки (від центру до країв), мс (880 × 1.15)
+    radialJitter: 311, // випадкове відхилення появи всередині хвилі, мс (270 × 1.15)
+  });
   const siteHeader = document.getElementById("siteHeader");
   const scrollScenes = [...document.querySelectorAll("[data-scroll-scene]")];
   const scrollItems = [...document.querySelectorAll("[data-scroll-item]")];
@@ -566,5 +573,157 @@
         }
       });
     });
+  });
+
+  // =====================================================================
+  // Орнамент-вишиванка (doneck-mosaic): точна векторна збірка з елементів.
+  // Розмічення: figure.doneck-mosaic[data-mosaic][data-mosaic-vector] —
+  // шлях до SVG, зтрасованого офлайн з 2K-апскейлу орнаменту.
+  // Радіальна хвиля від центру зірки до країв + мікро-scale, без зміщень.
+  // Старт — коли локальна композиція з орнаментом (колонка фактів у «Час
+  // гартує пам'ять», третій блок композиції в heritage) потрапляє у зону
+  // огляду; один раз.
+  // За prefers-reduced-motion або без IntersectionObserver — статичний
+  // орнамент; за будь-якого збою — SVG звичайним <img>.
+  // =====================================================================
+  const mosaicFigures = [...document.querySelectorAll("[data-mosaic]")];
+  const mosaicSections = new Map();
+  // Секції, які вже запустили збірку: фігури, що добудувалися пізніше,
+  // мають зібратися одразу, а не зависнути невидимими назавжди.
+  const mosaicTriggered = new WeakSet();
+
+  // Запасний порядок, якщо getBBox недоступний: рівномірно випадкові затримки
+  const fallbackDelays = (count) =>
+    Array.from({ length: count }, () =>
+      Math.round(Math.random() * (MOSAIC_CONFIG.radialSpan + MOSAIC_CONFIG.radialJitter)),
+    );
+
+  // Векторний варіант: точна геометрія трасується офлайн з 2K-апскейлу
+  // орнаменту (assets/images/doneck-vyshyvanka.svg); скрипт лише завантажує
+  // файл, додає класи і затримки появи. Будь-який збій — статичний SVG
+  // звичайним <img>.
+  const assignVectorDelays = (svg, cubes) => {
+    let delays;
+    try {
+      const viewBox = svg.viewBox.baseVal;
+      const centerX = viewBox.width / 2;
+      const centerY = viewBox.height / 2;
+      let maxDist = 0;
+      const distances = [];
+      cubes.forEach((cube) => {
+        const box = cube.getBBox();
+        const dist = Math.hypot(box.x + box.width / 2 - centerX, box.y + box.height / 2 - centerY);
+        distances.push(dist);
+        if (dist > maxDist) maxDist = dist;
+      });
+      // Радіальна хвиля від центру зірки до країв + легкий випадковий розкид
+      delays = distances.map((dist) =>
+        Math.round((maxDist > 0 ? dist / maxDist : 0) * MOSAIC_CONFIG.radialSpan + Math.random() * MOSAIC_CONFIG.radialJitter),
+      );
+    } catch (error) {
+      delays = fallbackDelays(cubes.length);
+    }
+    cubes.forEach((cube, index) => {
+      cube.classList.add("doneck-mosaic__cube");
+      cube.style.setProperty("--d", `${delays[index]}ms`);
+    });
+  };
+
+  const buildVectorMosaicFromFile = (figure, url, options = {}) => {
+    const animated = options.animated !== false;
+    return fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error("SVG-орнамент не завантажився");
+        return response.text();
+      })
+      .then((text) => {
+        const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+        if (doc.querySelector("parsererror")) throw new Error("SVG-орнамент пошкоджений");
+        const svg = doc.documentElement;
+        if (!svg || svg.nodeName.toLowerCase() !== "svg") throw new Error("Це не SVG-файл");
+        // Санітизація перед вставкою в живий DOM: лишаємо лише контури.
+        // DOMParser не виконує вміст, але після figure.append(svg) скрипти
+        // та inline-обробники оживають — прибираємо їх одразу.
+        svg.querySelectorAll("script").forEach((el) => el.remove());
+        svg.querySelectorAll("*").forEach((el) => {
+          for (const attr of [...el.attributes]) {
+            if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+          }
+        });
+        const cubes = svg.querySelectorAll("path");
+        if (cubes.length === 0) throw new Error("SVG-орнамент без елементів");
+        svg.classList.add("doneck-mosaic__vector");
+        svg.setAttribute("aria-hidden", "true");
+        figure.append(svg);
+        if (animated) {
+          assignVectorDelays(svg, cubes);
+        } else {
+          // Статичний орнамент: показуємо все одразу, без спостереження
+          figure.classList.add("is-static");
+        }
+        return true;
+      });
+  };
+
+  // Резервний варіант за будь-якого збою: SVG звичайним зображенням —
+  // статично, але завжди видимий (працює навіть із file://).
+  const injectMosaicFallbackImage = (figure, url) => {
+    figure.classList.add("is-static");
+    if (figure.querySelector("img")) return;
+    const image = document.createElement("img");
+    image.className = "doneck-mosaic__fallback";
+    image.src = url;
+    image.alt = "";
+    figure.append(image);
+  };
+
+  // Спостерігаємо за локальною композицією з орнаментом, а не за цілою
+  // секцією: секція на мобільних набагато вища за орнамент, і збірка
+  // завершувалася б до того, як орнамент з'явиться на екрані.
+  const mosaicTarget = (figure) =>
+    figure.closest(".doneck-time__facts, .doneck-heritage__composition-item") ||
+    figure.closest("section") ||
+    figure;
+
+  const animatedMosaic = !reducedMotion && "IntersectionObserver" in window;
+  const mosaicObserver = animatedMosaic
+    ? new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            mosaicTriggered.add(entry.target);
+            const figures = mosaicSections.get(entry.target);
+            if (figures) figures.forEach((figure) => figure.classList.add("is-assembled"));
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -6% 0px" },
+      )
+    : null;
+
+  mosaicFigures.forEach((figure) => {
+    const url = figure.dataset.mosaicVector;
+    if (!url) return;
+    if (!animatedMosaic) {
+      // Статичний орнамент: без анімації і спостереження за секцією
+      buildVectorMosaicFromFile(figure, url, { animated: false }).catch(() =>
+        injectMosaicFallbackImage(figure, url),
+      );
+      return;
+    }
+    buildVectorMosaicFromFile(figure, url)
+      .then(() => {
+        const target = mosaicTarget(figure);
+        const figures = mosaicSections.get(target) || [];
+        if (figures.length === 0) {
+          mosaicSections.set(target, figures);
+          mosaicObserver.observe(target);
+        }
+        figures.push(figure);
+        // Композиція вже у зоні огляду (фігура будувалася довше тригера):
+        // збираємо негайно, інакше фігура залишилась би невидимою.
+        if (mosaicTriggered.has(target)) figure.classList.add("is-assembled");
+      })
+      .catch(() => injectMosaicFallbackImage(figure, url));
   });
 })();

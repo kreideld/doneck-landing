@@ -67,7 +67,11 @@ if (!defined("ABSPATH")) {
             <p>З пам'яттю так само. Роки не стирають пам’ять про дім. Дорогу на схід. Степ до самого обрію. Терикони. Двір, де на тебе чекали.</p>
           </div>
           <div class="doneck-time__facts reveal reveal--right" data-delay="240">
-              <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-icon-logo.webp" class="doneck-time__icon-logo" alt="" width="300" height="300" loading="lazy" />
+              <figure class="doneck-time__icon-logo doneck-mosaic" data-mosaic data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
+                <noscript>
+                  <img class="doneck-mosaic__fallback" src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
+                </noscript>
+              </figure>
             <figure class="doneck-time__fact">
               <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-time.webp" alt="" width="280" height="490" loading="lazy" />
               <figcaption>
@@ -97,19 +101,29 @@ if (!defined("ABSPATH")) {
                   <p>Кожен годинник — це частинка дому, яку можна взяти із собою.</p>
               </div>
               <div class="doneck-heritage__composition-item item-3">
-                  <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-watch-1.webp" alt="Збережена спадщина — Донеччина" loading="lazy" />
+                  <figure class="doneck-heritage__ornament doneck-mosaic" data-mosaic data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
+                    <noscript>
+                      <img class="doneck-mosaic__fallback" src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
+                    </noscript>
+                  </figure>
+                  <img src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-heritage-watch-3.webp" alt="Годинник Kleynod «Донеччина — Збережена спадщина» на сірому шкіряному ремінці" width="668" height="1038" loading="lazy" />
                   <a class="doneck-buy-btn" href="/watches/kd-135-524-donechchyna-zberezhena-spadshhyna/">купити</a>
               </div>
           </div>
         </div>
       </div>
     </section>
-    <section class="doneck-heritage doneck-section-bottom-line doneck-scroll-scene" id="code" data-scroll-scene>
+    <section class="doneck-heritage doneck-section-bottom-line doneck-scroll-scene" id="code-2" data-scroll-scene>
       <div class="doneck-container">
         <div class="doneck-sub-container doneck-heritage__inner">
           <div class="doneck-heritage__composition">
               <div class="doneck-heritage__composition-item item-3">
-                  <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-watch-2.webp" alt="Збережена спадщина — Донеччина" loading="lazy" />
+                  <figure class="doneck-heritage__ornament doneck-mosaic" data-mosaic data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
+                    <noscript>
+                      <img class="doneck-mosaic__fallback" src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
+                    </noscript>
+                  </figure>
+                  <img src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-heritage-watch-4.webp" alt="Годинник Kleynod «Донеччина — Збережена спадщина» на сталевому міланському браслеті" width="668" height="1008" loading="lazy" />
                   <a class="doneck-buy-btn" href="/watches/kd-235-524-donechchyna-zberezhena-spadshhyna/">купити</a>
               </div>
               <div class="doneck-heritage__composition-item item-2">

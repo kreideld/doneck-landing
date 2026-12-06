@@ -177,6 +177,16 @@ Do not rename these hooks without updating and testing both HTML and JS:
 - `data-carousel-label` — Ukrainian item name used in generated dot labels.
 - `[data-carousel-swipe]` — horizontal swipe surface for a carousel.
 - `[data-drag-scroller]` — details scroll-snap / pointer-drag area.
+- `[data-mosaic]` — decorative ornament root (`figure.doneck-mosaic`); the
+  script fetches the SVG named by `data-mosaic-vector`, sanitizes it, and
+  assembles its paths radially.
+- `data-mosaic-vector` — path to the offline-traced ornament SVG
+  (`doneck-vyshyvanka.svg`).
+- `is-assembled` — mosaic assembly trigger, observed on the local composition
+  container (`.doneck-time__facts` or the heritage `.item-3`), never on the
+  whole section.
+- `is-static` — static mosaic mode used for reduced motion, missing
+  `IntersectionObserver`, or any fetch/parse failure.
 - `[data-accordion]` and `.doneck-accordion__trigger` — technical specs.
 - `aria-controls` on every accordion trigger must reference an existing unique
   panel ID.
@@ -257,6 +267,11 @@ disable the mobile motion entirely unless reduced motion is requested.
 - Keep behavior attached through IDs and data attributes that can be emitted by
   PHP templates.
 - Avoid coupling one section’s layout to another section’s DOM structure.
+- Theme templates reference theme copies of the static assets (for the
+  Donechyna page: `<theme>/assets/donechyna/images/…`). The repo tracks only
+  `theme/template-parts/` and `theme/functions.php`, so copy every new asset
+  from `assets/images/` into the deployed theme’s `assets/donechyna/images/`
+  directory as part of deployment.
 
 ## Required validation
 
