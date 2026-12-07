@@ -208,8 +208,9 @@ are absent.
 
 - One `requestAnimationFrame` scroll loop updates CSS variables for all
   continuous scroll scenes.
-- Hero video uses `header.mp4`, is muted, looping, autoplaying, and inline.
-  It pauses when `prefers-reduced-motion: reduce`.
+- Hero video uses `doneck-hero.mp4` (HEVC source with an H.264 fallback), is
+  muted, looping, autoplaying, and inline. It pauses when
+  `prefers-reduced-motion: reduce`.
 - Reveal animation uses IntersectionObserver with threshold `0.08` and bottom
   root margin `-6%`. Mobile content begins partially visible so failed or late
   observation never makes text disappear.
@@ -244,7 +245,9 @@ disable the mobile motion entirely unless reduced motion is requested.
 
 ## Media and temporary decisions
 
-- Hero and both content videos currently use `assets/videos/header.mp4`.
+- Hero video: `assets/videos/doneck-hero.mp4`. Element story video:
+  `assets/videos/doneck-predmet.mp4`. Each ships as HEVC with an H.264
+  fallback (`-h264.mp4`); originals are kept in `assets/videos.original/`.
 - Hero poster: `assets/images/header-video-placeholder.jpg`.
 - Creation poster: `assets/images/creation-poster.png`.
 - Creation play icon: `assets/images/play.png`.
@@ -294,41 +297,62 @@ disable the mobile motion entirely unless reduced motion is requested.
 
 ## Reducing video size
 
+Videos ship as HEVC (`hvc1`) with an H.264 fallback source. Encode both
+variants from the original:
+
 ```bash
-ffmpeg -i header-horizontal.original.mp4 \
+ffmpeg -i doneck-hero.original.mp4 \
   -c:v libx265 \
   -preset slow \
-  -crf 19 \
+  -crf 22 \
   -maxrate 8000k \
   -bufsize 16000k \
   -x265-params no-sao=1:aq-mode=3 \
   -tag:v hvc1 \
   -pix_fmt yuv420p \
   -color_range tv \
+  -color_primaries bt709 \
+  -color_trc bt709 \
+  -colorspace bt709 \
   -g 30 \
   -keyint_min 30 \
-  -an \
+  -c:a aac \
+  -b:a 128k \
   -movflags +faststart \
-  header-horizontal.mp4
+  doneck-hero.mp4
 ```
 
 ```bash
-  ffmpeg -i header-vertical.original.mp4 \
-  -c:v libx265 \
+ffmpeg -i doneck-hero.original.mp4 \
+  -c:v libx264 \
   -preset slow \
-  -crf 19 \
+  -crf 22 \
+  -level 4.0 \
   -maxrate 8000k \
   -bufsize 16000k \
-  -x265-params no-sao=1:aq-mode=3 \
-  -tag:v hvc1 \
   -pix_fmt yuv420p \
   -color_range tv \
+  -color_primaries bt709 \
+  -color_trc bt709 \
+  -colorspace bt709 \
   -g 30 \
   -keyint_min 30 \
-  -an \
+  -c:a aac \
+  -b:a 128k \
   -movflags +faststart \
-  header-vertical.mp4
+  doneck-hero-h264.mp4
 ```
+
+Every `<video>` lists the HEVC source first, then the H.264 fallback, with
+explicit codec strings so browsers without HEVC skip to the fallback. The
+`-level 4.0` flag must match the `avc1.640028` codec string:
+
+```html
+<source src="./assets/videos/doneck-hero.mp4" type='video/mp4; codecs="hvc1"' />
+<source src="./assets/videos/doneck-hero-h264.mp4" type='video/mp4; codecs="avc1.640028"' />
+```
+
+Originals stay in `assets/videos.original/`.
 
 Serve the page over HTTP:
 

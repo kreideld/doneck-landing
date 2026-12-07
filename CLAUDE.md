@@ -454,7 +454,9 @@ Behavior:
 - pointer leave resets the transform.
 
 The HTML video keeps `autoplay`, `muted`, `loop`, `playsinline`, and
-`preload="metadata"`. The source is currently `assets/videos/header.mp4`.
+`preload="metadata"`. The source is `assets/videos/doneck-hero.mp4` (HEVC,
+`codecs="hvc1"`) with an `assets/videos/doneck-hero-h264.mp4` fallback
+(`codecs="avc1.640028"`).
 
 ### Optional navigation contract
 
@@ -494,11 +496,9 @@ Creation-specific requirements:
 - do not bake that text or play icon back into the poster;
 - mobile label and icon must not overlap.
 
-Current temporary video source for both players:
-
-```text
-assets/videos/header.mp4
-```
+Current story video source for the element video player: HEVC at
+`assets/videos/doneck-predmet.mp4` (`codecs="hvc1"`) with an H.264 fallback
+at `assets/videos/doneck-predmet-h264.mp4` (`codecs="avc1.640028"`).
 
 The element poster is currently a reference-derived temporary asset and
 contains baked visual UI. The HTML label remains in markup for the future clean
@@ -826,7 +826,9 @@ Do not:
 
 Known temporary decisions:
 
-- hero and both story videos use `header.mp4`;
+- hero uses `doneck-hero.mp4`, the element story video uses
+  `doneck-predmet.mp4`; both ship as HEVC with an H.264 fallback, originals
+  kept in `assets/videos.original/`;
 - final content videos are pending;
 - product routes use meaningful slugs rather than final shop IDs;
 - Open Graph/Twitter image metadata still points to the full mockup as a

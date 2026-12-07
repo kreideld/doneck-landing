@@ -38,7 +38,8 @@
     <div class="doneck-category-page">
       <header class="doneck-header" id="siteHeader">
         <video class="doneck-hero__video" autoplay muted loop playsinline preload="metadata" poster="./assets/images/header-video-placeholder-horizontal.webp" aria-hidden="true">
-          <source src="./assets/videos/doneck-hero.mp4" type="video/mp4" />
+          <source src="./assets/videos/doneck-hero.mp4" type='video/mp4; codecs="hvc1"' />
+          <source src="./assets/videos/doneck-hero-h264.mp4" type='video/mp4; codecs="avc1.640028"' />
           <!--<source src="./assets/videos/header-vertical.mp4" type="video/mp4" />-->
         </video>
         <div class="doneck-hero__shade" aria-hidden="true"></div>
@@ -206,7 +207,8 @@
             <div class="doneck-sub-container doneck-video-section__inner">
               <div class="doneck-video-player doneck-video-player--element reveal" data-video-player>
                 <video class="doneck-video-player__media" preload="metadata" playsinline poster="./assets/images/doneck-predmet-placeholder.webp">
-                  <source src="./assets/videos/doneck-predmet.mp4" type="video/mp4" />
+                  <source src="./assets/videos/doneck-predmet.mp4" type='video/mp4; codecs="hvc1"' />
+                  <source src="./assets/videos/doneck-predmet-h264.mp4" type='video/mp4; codecs="avc1.640028"' />
                 </video>
                 <button class="doneck-video-player__button" type="button" aria-label="Відтворити відео про елементи годинника" aria-pressed="false">
                   <span class="doneck-video-player__label"> Кожен Елемент Важливий </span>
