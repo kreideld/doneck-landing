@@ -31,6 +31,20 @@
   const scrollItems = [...document.querySelectorAll("[data-scroll-item]")];
   let frameRequested = false;
 
+  // Політ логотипа-орнамента (секція «Орнамент як дороговказ»): старт сегмента
+  // обчислюється щокадру з живих rect — політ починається лише коли весь
+  // логотип з'явився у в'юпорті (нижній край якоря сягнув нижнього краю екрана),
+  // фініш — на фіксованому прогресі композиції. minSegment страхує від
+  // вироджених сегментів на дуже низьких в'юпортах.
+  const ORNAMENT_FLIGHT_CONFIG = Object.freeze({
+    end: 0.65,
+    minSegment: 0.05,
+  });
+  const ornamentFlight = document.querySelector("[data-ornament-flight]");
+  const ornamentLogo = ornamentFlight ? ornamentFlight.querySelector("[data-ornament-logo]") : null;
+  const ornamentStartAnchor = ornamentFlight ? ornamentFlight.querySelector('[data-ornament-anchor="start"]') : null;
+  const ornamentEndAnchor = ornamentFlight ? ornamentFlight.querySelector('[data-ornament-anchor="end"]') : null;
+
   const clamp = (value, min = 0, max = 1) => Math.min(Math.max(value, min), max);
 
   const isCarouselSwipeEnabled = () => ENABLE_CAROUSEL_SWIPE_ON_ALL_SCREENS || window.innerWidth <= tabletWidth;
@@ -94,7 +108,44 @@
     }
   };
 
-  const setItemProgress = (item, progress) => {
+  // Позиція й масштаб польоту міряються з живих якорів кожен кадр, тому логотип
+  // точно збігається зі зіркою стели та орнаментом циферблата на будь-якій
+  // ширині; реверсивність — наслідок scroll-linked формули (без одноразових станів).
+  const updateOrnamentFlight = (progress, compRect) => {
+    if (!ornamentLogo || !ornamentStartAnchor || !ornamentEndAnchor || !compRect) return;
+
+    if (reducedMotion) {
+      // Домовленість: без анімації логотип залишається на стелі (статичний дизайн)
+      ornamentLogo.style.setProperty("--ornament-flight", "0");
+      return;
+    }
+
+    const startRect = ornamentStartAnchor.getBoundingClientRect();
+    const endRect = ornamentEndAnchor.getBoundingClientRect();
+    const logoWidth = ornamentLogo.offsetWidth;
+    if (!startRect.width || !endRect.width || !logoWidth) return;
+
+    // Порог «логотип повністю у в'юпорті» у одиницях прогресу композиції
+    // (та сама формула (vh − top)/(vh + h·0.55), що й у data-scroll-item).
+    const viewportHeight = window.innerHeight;
+    const startFull = (startRect.bottom - compRect.top) / (viewportHeight + compRect.height * 0.55);
+    const segmentStart = Math.min(startFull, ORNAMENT_FLIGHT_CONFIG.end - ORNAMENT_FLIGHT_CONFIG.minSegment);
+    const flight = clamp((progress - segmentStart) / (ORNAMENT_FLIGHT_CONFIG.end - segmentStart));
+    const eased = flight * flight * (3 - 2 * flight); // smoothstep — плавні старт і фініш
+
+    ornamentLogo.style.setProperty("--ornament-flight-dx", `${((endRect.left + endRect.width / 2) - (startRect.left + startRect.width / 2)).toFixed(2)}px`);
+    ornamentLogo.style.setProperty("--ornament-flight-dy", `${((endRect.top + endRect.height / 2) - (startRect.top + startRect.height / 2)).toFixed(2)}px`);
+    ornamentLogo.style.setProperty("--ornament-flight-scale", (endRect.width / startRect.width).toFixed(4));
+    ornamentLogo.style.setProperty("--ornament-flight", eased.toFixed(4));
+  };
+
+  const setItemProgress = (item, progress, itemRect) => {
+    if (item.hasAttribute("data-ornament-flight")) {
+      item.style.setProperty("--item-progress", progress.toFixed(4));
+      updateOrnamentFlight(progress, itemRect);
+      return;
+    }
+
     const remaining = 1 - progress;
     const compactMotion = window.innerWidth <= mobileWidth;
     const watchStart = compactMotion ? 1 : 132;
@@ -134,7 +185,7 @@
     scrollItems.forEach((item) => {
       const rect = item.getBoundingClientRect();
       const progress = clamp((viewportHeight - rect.top) / (viewportHeight + rect.height * 0.55));
-      setItemProgress(item, progress);
+      setItemProgress(item, progress, rect);
     });
   };
 

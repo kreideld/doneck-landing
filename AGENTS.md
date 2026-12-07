@@ -167,7 +167,7 @@ Do not rename these hooks without updating and testing both HTML and JS:
 - `data-delay="N"` — reveal delay in milliseconds, mirrored to `--d`.
 - `[data-scroll-scene]` — section-level RAF scroll progress.
 - `[data-scroll-item]` — independent item-level scroll progress; currently
-  used by both esthetics scenes.
+  used by both esthetics scenes and the ornament composition.
 - `[data-video-player]` — custom video component.
 - `[data-carousel]` — shared carousel root.
 - `[data-carousel-slide]` — carousel slides.
@@ -187,6 +187,16 @@ Do not rename these hooks without updating and testing both HTML and JS:
   whole section.
 - `is-static` — static mosaic mode used for reduced motion, missing
   `IntersectionObserver`, or any fetch/parse failure.
+- `[data-ornament-flight]` — the «Орнамент як дороговказ» composition; a
+  scroll-linked flight scene for the ornament logo (also carries
+  `data-scroll-item`).
+- `data-ornament-anchor="start"` / `data-ornament-anchor="end"` — invisible
+  alignment anchors: the stele arch star (inside `.doneck-ornament__stage`)
+  and the dial ornament (inside the watch wrapper).
+- `[data-ornament-logo]` / `.doneck-ornament__logo` — the traveling ornament
+  logo; without JS it rests exactly on the start anchor. JS writes only
+  `--ornament-flight` (plus cached `--ornament-flight-dx/-dy/-scale`), CSS
+  applies the transform.
 - `[data-accordion]` and `.doneck-accordion__trigger` — technical specs.
 - `aria-controls` on every accordion trigger must reference an existing unique
   panel ID.
@@ -210,6 +220,12 @@ are absent.
 - «Код» and «Історія»: opposing horizontal text motion and image masks.
 - Both «Естетика стихій» scenes calculate their own brightness, saturation,
   rise, and scale progress.
+- «Орнамент як дороговказ»: the ornament logo flies from the stele arch onto
+  the watch dial on a scroll-linked segment of the composition progress
+  (smoothstep-eased, reversible, transform-only). The segment starts only when
+  the whole logo has entered the viewport (start derived from live anchor rects
+  every frame); anchors are re-measured every frame, so alignment holds at
+  every width.
 - Footer flag scales from enlarged to normal as the footer enters.
 - All three carousels share one `5000ms` autoplay configuration, generated
   dots, keyboard arrows, hover/focus pause, hidden-tab pause, and reduced-motion
@@ -253,6 +269,7 @@ disable the mobile motion entirely unless reduced motion is requested.
 - Reduced motion must:
   - reveal all content immediately;
   - set scroll scenes to their final readable state;
+  - keep the ornament logo resting on the stele (the static design look);
   - disable parallax;
   - stop automatic carousel rotation;
   - pause/remove autoplay from the hero video;

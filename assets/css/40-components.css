@@ -85,30 +85,103 @@
   }
 }
 
+/* Орнамент як дороговказ.
+   Геометрія зведена до референса assets/images/_SCR-20261207-csbi.png (viewport 1920):
+   стела — фон-полотно 142.51% ширини композиції, зміщена на -31.48%;
+   сцена .doneck-ornament__stage повторює видиму частину полотна
+   (крона → основа), тому якорі й логотип масштабуються пропорційно. */
 .doneck-ornament{
     padding-block: var(--doneck-section-space);
+
+    /* Заголовок у референсі — без капіталізації (розмір — спільний токен) */
+    .doneck-section-title{
+        text-transform: none;
+    }
+
     .doneck-ornament__composition{
         display: flex;
-        background: url(../images/doneck-ornament-bg-shadow.webp) top center no-repeat;
-        background-size: 700px;
+        position: relative;
     }
+
+    /* Сцена стели: фон + стартовий якір логотипа. Не створює stacking context,
+       щоб якорь логотипа (z:1) і панель (z:2) збиралися в контексті секції. */
+    .doneck-ornament__stage{
+        position: absolute;
+        top: -61.6px;
+        left: -12.788%;
+        width: 106.187%;
+        aspect-ratio: 2181 / 2554;
+        background: url(../images/doneck-ornament-bg-shadow.webp) 51.46% 53.4% / 134.206% auto no-repeat;
+        pointer-events: none;
+    }
+
+    /* Невидимі якорі польоту логотипа: старт — над зіркою арки стели,
+       фініш — над орнаментом циферблата (у межах обгортки годинника). */
+    .doneck-ornament__anchor{
+        position: absolute;
+        display: block;
+        aspect-ratio: 1 / 1;
+    }
+
+    /* Старт зведено до референса: звезда↔сітка плитки (bbox зірки 156×149
+       над сіткою з центром (784.5; 620.5) у референсі 1920). Прямокутний
+       якорь (не квадрат) повторює пропорції зірки в референсі. */
+    .doneck-ornament__anchor--start{
+        left: 35.372%;
+        top: 40.313%;
+        width: 15.112%;
+        height: 12.233%;
+        z-index: 1;
+    }
+
+    .doneck-ornament__anchor--end{
+        /* Центр — орнамент-хрест на циферблаті (native 286.9; 548.5 у 774×1112) */
+        left: 16.072%;
+        top: 34.708%;
+        width: 42%;
+    }
+
+    /* Логотип-орнамент: без JS лежить точно на зірці арки (ідентичність),
+       зі скролом летить на циферблат за рахунок змінних з main.js.
+       Порядок малювання: якір старту (z:1) — над годинником, панель (z:2) — над логотипом. */
+    .doneck-ornament__logo{
+        display: block;
+        width: 100%;
+        height: 100%;
+        transform: translate3d(calc(var(--ornament-flight-dx, 0px) * var(--ornament-flight, 0)), calc(var(--ornament-flight-dy, 0px) * var(--ornament-flight, 0)), 0) scale(calc(1 + (var(--ornament-flight-scale, 1) - 1) * var(--ornament-flight, 0)));
+        transform-origin: center;
+        will-change: transform;
+    }
+
     .doneck-ornament__composition-left{
-        width: 50%;
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        .doneck-ornament__composition-watch{
-            max-width: 240px;
-            position: relative;
-            margin-top: 27rem;
-            left: 5rem;
-        }
+        flex: 0 0 42.45%;
+    }
+
+    .doneck-ornament__composition-left-inner{
+        position: relative;
+        width: 91.4%;
+        max-width: 386px;
+        /* 746px від верху композиції = 176.7% ширини лєвої колонки (42.45%) */
+        margin: 176.7% 0 0 45%;
+    }
+
+    .doneck-ornament__composition-watch{
+        display: block;
+        width: 100%;
+        height: auto;
     }
 
     .doneck-ornament__composition-right{
-        width: 50%;
+        position: relative;
+        z-index: 2;
+        flex: 1;
         background-color: rgba(37,37,37, 0.8);
-        padding: 3rem;
+        padding: 61px 40px 40px 83px;
+        font-size: var(--doneck-fs-body);
+        line-height: 1.5;
+        p {
+            max-width: 290px;
+        }
         p + p {
             margin: 1rem 0;
         }
@@ -1265,6 +1338,16 @@
     }
   }
 
+  .doneck-ornament {
+    .doneck-ornament__composition-right {
+      padding: 44px 32px 32px 56px;
+
+      p {
+        max-width: 240px;
+      }
+    }
+  }
+
   .doneck-time {
     .doneck-time__inner {
       flex-direction: column;
@@ -1542,15 +1625,28 @@
   }
 
   .doneck-ornament {
-      .doneck-ornament__composition{flex-wrap: wrap;}
-      .doneck-ornament__composition-left {
-          justify-content: center;
-          width: 100%;
-          .doneck-ornament__composition-watch{
-              left: 0;
-          }
-      }
-      .doneck-ornament__composition-right { width: 100%; }
+    .doneck-ornament__composition {
+      flex-wrap: wrap;
+    }
+
+    /* Сцена стели щільніше до заголовка, годинник — під стелою по центру */
+    .doneck-ornament__stage {
+      top: -24px;
+    }
+
+    .doneck-ornament__composition-left {
+      flex-basis: 100%;
+    }
+
+    .doneck-ornament__composition-left-inner {
+      width: min(300px, 64%);
+      margin: 91% auto 0;
+    }
+
+    .doneck-ornament__composition-right {
+      flex-basis: 100%;
+      padding: 2rem 1.5rem;
+    }
   }
   .doneck-details {
     .doneck-details__wrapper {
@@ -1726,6 +1822,12 @@
       opacity: 1;
       transform: none;
       transition: none;
+    }
+
+    /* Логотип секції «Орнамент»: залишається на стелі, політ вимкнено */
+    .doneck-ornament__logo {
+      transform: none;
+      will-change: auto;
     }
   }
 }

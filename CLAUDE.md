@@ -372,6 +372,44 @@ to finish animating before it reaches the viewport. The watch uses the artefact
 watch motion profile, while the background travels 40% of the same vertical
 distance.
 
+#### Ornament logo flight (`.doneck-ornament`)
+
+The ornament composition carries `data-scroll-item data-ornament-flight`. The
+ornament logo flies from the stele arch star onto the watch dial:
+
+- Flight start is dynamic: every frame JS derives the item-progress value at
+  which the start anchor's bottom edge crosses the viewport bottom (the same
+  `(vh − top)/(vh + h·0.55)` formula as `data-scroll-item`), so the flight
+  begins only when the whole logo has entered the viewport. The segment end is
+  `ORNAMENT_FLIGHT_CONFIG.end` (0.65 of composition progress); `minSegment`
+  guards degenerate segments on very short viewports.
+- `data-ornament-anchor="start"` — invisible anchor over the baked arch star,
+  positioned in `%` of `.doneck-ornament__stage` (the stage mirrors the visible
+  stele content of `doneck-ornament-bg-shadow.webp` proportionally, so
+  alignment holds at every width). Its box is intentionally rectangular
+  (not square): it reproduces the reference star's 156×149 footprint, and the
+  star↔tile-grid relationship was calibrated against
+  `_SCR-20261207-csbi.png`.
+- `data-ornament-anchor="end"` — anchor over the dial ornament inside the watch
+  wrapper (calibrated to the dial ornament center in `doneck-ornament-watch.webp`).
+- `data-ornament-logo` / `.doneck-ornament__logo` — the logo image; without JS
+  its transform variables default to identity, so it rests exactly on the start
+  anchor.
+- JS re-measures both anchors every frame (scroll-invariant delta) and writes
+  `--ornament-flight` (smoothstep-eased) plus the cached
+  `--ornament-flight-dx/-dy/-scale`; CSS applies a transform-only
+  translate3d+scale, so the flight is GPU-smooth and reversible.
+- z-order inside the section stacking context: stage/фон → стартовий якорь
+  (`z-index: 1` on the positioned span; the logo img inside is static, so its
+  own z-index would not apply) → панель копі (`z-index: 2`) — the logo paints
+  above the watch, and the panel still darkens its right half exactly like the
+  reference.
+- The stage subtree has `pointer-events: none` (inherited by the logo), so
+  `elementFromPoint` never hits the logo — verify paint order visually, not by
+  hit-testing.
+- Under `prefers-reduced-motion: reduce` the logo stays on the stele
+  (`--ornament-flight: 0`).
+
 ### Reveal observer
 
 `.reveal` elements:

@@ -32,11 +32,17 @@ if (!defined("ABSPATH")) {
        <div class="doneck-container">
            <div class="doneck-sub-container doneck-heritage__inner">
              <h2 class="doneck-section-title reveal">Орнамент як дороговказ</h2>
-              <div class="doneck-ornament__composition">
+              <div class="doneck-ornament__composition" data-scroll-item data-ornament-flight>
+                  <div class="doneck-ornament__stage" aria-hidden="true">
+                      <span class="doneck-ornament__anchor doneck-ornament__anchor--start" data-ornament-anchor="start" aria-hidden="true">
+                          <img class="doneck-ornament__logo" src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-ornament-bg-shadow-logo.webp" alt="" width="273" height="273" loading="lazy" data-ornament-logo />
+                      </span>
+                  </div>
                   <div class="doneck-ornament__composition-left">
-                      <!--<div class="doneck-ornament__composition-left-inner">-->
-                          <img class="doneck-ornament__composition-watch" src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-ornament-watch.webp" alt="DONECK" width="330" height="550" loading="lazy" />
-                      <!--</div>-->
+                      <div class="doneck-ornament__composition-left-inner">
+                          <img class="doneck-ornament__composition-watch" src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-ornament-watch.webp" alt="Годинник DONECK з орнаментом стели «Донецька область»" width="774" height="1112" loading="lazy" />
+                          <span class="doneck-ornament__anchor doneck-ornament__anchor--end" data-ornament-anchor="end" aria-hidden="true"></span>
+                      </div>
                   </div>
                   <div class="doneck-ornament__composition-right">
                       <p>Стела «Донецька область» стоїть на в'їзді в Донецький регіон. Для тисяч людей вона була першим знаком: дім уже близько.
