@@ -214,6 +214,12 @@ if (!defined("ABSPATH")) {
 
 
         </div>
+        <!-- Декоративний орнамент у правому нижньому куті секції -->
+        <figure class="doneck-details__ornament doneck-mosaic" data-mosaic data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
+          <noscript>
+            <img class="doneck-mosaic__fallback" src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
+          </noscript>
+        </figure>
       </div>
     </section>
     <!-- /Вiдео - Моя Донеччина. Моя історія doneck-heritage-footer --->

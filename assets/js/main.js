@@ -731,8 +731,11 @@
   // Спостерігаємо за локальною композицією з орнаментом, а не за цілою
   // секцією: секція на мобільних набагато вища за орнамент, і збірка
   // завершувалася б до того, як орнамент з'явиться на екрані.
+  // У «Дорозі додому» локальною композицією є сама фігура орнамента.
   const mosaicTarget = (figure) =>
-    figure.closest(".doneck-time__facts, .doneck-heritage__composition-item") ||
+    figure.closest(
+      ".doneck-time__facts, .doneck-heritage__composition-item, .doneck-details__ornament",
+    ) ||
     figure.closest("section") ||
     figure;
 

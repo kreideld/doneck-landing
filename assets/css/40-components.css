@@ -77,12 +77,12 @@
     text-align: center;
   }
 
-  &.is-scrolled {
+  /*&.is-scrolled {
     .doneck-hero__brand-line {
       background: var(--doneck-header-glass);
       backdrop-filter: blur(8px);
     }
-  }
+  }*/
 }
 
 /* Орнамент як дороговказ.
@@ -206,6 +206,9 @@
 
   .doneck-time__headline {
     width: 60%;
+    /* Текст читається поверх орнамента-мозаїки, який заходить з колонки фактів */
+    position: relative;
+    z-index: 1;
   }
   .doneck-time__header-icon {
     display: flex;
@@ -253,11 +256,13 @@
     gap: clamp(2.5rem, 5vw, 4.5rem);
     position: relative;
   }
-  /* Орнамент-вишиванка збирається радіальною хвилею вище по сторінці */
+  /* Орнамент-вишиванка збирається радіальною хвилею вище по сторінці.
+     Зсув підібраний так, що ліва половина лишається на папері, а права
+     ховається за фото амбасадорки */
   .doneck-time__icon-logo{
       position: absolute;
       top: 0;
-      left: -14rem;
+      left: -10rem;
       width: 330px;
   }
 
@@ -281,7 +286,8 @@
   }
 }
 
-.doneck-buy-btn{
+.doneck-buy-btn,
+.doneck-buy-btn:visited{
     text-transform: uppercase;
     display: inline-block;
     padding: 0.4rem 2rem;
@@ -591,9 +597,16 @@
 .doneck-details {
   color: var(--doneck-paper-ink);
   background: var(--doneck-paper);
+  /* Орнамент навмисно виходить за нижню межу секції й обрізається по ній,
+     як на референсі */
+  overflow: hidden;
 
   .doneck-details__inner {
+    position: relative;
     padding-block: clamp(2rem, 2vw, 4rem);
+    /* Додатковий простір знизу: орнамент лежить нижче карток, як на референсі
+       (27vw синхронізовано з шириною орнамента 26vw) */
+    padding-bottom: min(17vw, 26rem);
   }
 
   .doneck-details__title {
@@ -609,6 +622,18 @@
     display: flex;
     gap: 2rem;
     justify-content: center;
+    /* Копія карток завжди поверх декоративного орнамента */
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Червона мозаїка-вишиванка в правому нижньому куті секції, як на референсі:
+     опущена нижче межі контейнера, нижні промені зрізає край секції */
+  .doneck-details__ornament {
+    position: absolute;
+    right: 0;
+    bottom: -3rem;
+    width: clamp(220px, 26vw, 380px);
   }
 
   .doneck-detail-card {
@@ -721,7 +746,7 @@
     position: absolute;
     z-index: 1;
     top: 58%;
-    left: 49%;
+    left: 50%;
     width: clamp(120px, 19.8%, var(--esthetics-watch-width));
     max-width: var(--esthetics-watch-width);
     height: auto;
@@ -1365,41 +1390,6 @@
     }
   }
 
-  .doneck-time {
-    .doneck-time__inner {
-      flex-direction: column;
-      align-items: stretch;
-      padding: 0;
-      padding-block: var(--doneck-section-space);
-    }
-
-    .doneck-time__facts {
-      flex-direction: row;
-    }
-
-    .doneck-time__fact {
-      flex: 1 1 0;
-      min-width: 0;
-    }
-
-    .doneck-time__headline {
-      width: 100%;
-    }
-    .doneck-time__header-icon {
-      gap: 30px;
-      img {
-        width: 100px;
-      }
-    }
-    .doneck-time__facts {
-      width: 40%;
-    }
-
-    .doneck-time__facts {
-      width: 100%;
-    }
-  }
-
   .doneck-heritage {
     .doneck-heritage__composition {
       align-items: flex-start;
@@ -1557,7 +1547,34 @@
     }
   }
 
+  /* Колонкове компонування секції «Час гартує пам'ять» — тільки на мобільних;
+     планшет 768–1024px тримає десктопний ряд 60/40 */
   .doneck-time {
+    .doneck-time__inner {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0;
+      padding-block: var(--doneck-section-space);
+    }
+
+    .doneck-time__fact {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .doneck-time__headline {
+      width: 100%;
+    }
+    .doneck-time__header-icon {
+      gap: 30px;
+      img {
+        width: 100px;
+      }
+    }
+    .doneck-time__facts {
+      width: 100%;
+    }
+
     .doneck-time__headline {
       h2 {
         font-size: clamp(2.6rem, 13vw, 4.2rem);
@@ -1690,6 +1707,16 @@
     }
     .doneck-detail-card{
         width: 100%;
+    }
+    /* Простір під більший орнамент (52% ширини) і зазор після карток;
+       нижні промені так само зрізає край секції */
+    .doneck-details__inner {
+      padding-bottom: calc(39% + 1rem);
+    }
+    /* Орнамент лишається в правому нижньому куті, але менший */
+    .doneck-details__ornament {
+      width: 52%;
+      bottom: -2rem;
     }
   }
 
