@@ -7,10 +7,13 @@ human-facing project background.
 
 ## Project
 
-DONECK is a completed, static, no-build landing page for a limited-edition
-watch by the Ukrainian brand Kleynod. The story commemorates the sinking of the
-cruiser «москва» and the use of aluminum associated with the Р-360 «DONECK»
-missile in the watch bezel.
+DONECK is a completed, static, no-build landing page for the limited-edition
+«ДОНЕЧЧИНА — Збережена спадщина» watch collection (300 numbered pieces, two
+models) by the Ukrainian brand Kleynod. The page tells a Donechyna heritage
+story — the «Донецька область» stele, Palma Mertsalova, and a vyshyvanka
+ornament traced as a living vector mosaic — while the collection's product
+story commemorates the sinking of the cruiser «Москва» and the aluminum
+associated with the Р-360 «DONECK» missile.
 
 The implementation is hand-written HTML, CSS, and Vanilla JavaScript:
 
@@ -19,7 +22,7 @@ The implementation is hand-written HTML, CSS, and Vanilla JavaScript:
 - interaction entry point: `assets/js/main.js`;
 - production images: `assets/images/`;
 - production videos: `assets/videos/`;
-- design references only: `assets/docs/`.
+- design references only: `assets/docs/` (currently empty).
 
 There is no framework, build system, package manager, dependency installation,
 or generated application bundle. The page is intended for a later WordPress
@@ -38,22 +41,20 @@ content is constrained by `.doneck-container`, primary compositions by
 `.doneck-text-section`. Do not replace this system with unrelated
 section-specific wrapper widths.
 
-The page contains exactly 14 top-level design blocks in this order:
+The page contains exactly 9 top-level design blocks in this order:
 
-1. Hero / header.
-2. «Артефакт події, що змінила хід історії».
-3. «DONECK. ТОЧКА ВІДЛІКУ».
-4. «НЕМОЖЛИВІ ОПЕРАЦІЇ — СТАЛИ БУДЕННІСТЮ».
-5. Video: «Переглянути ідею створення».
-6. «Р-360. ОДНА НАЗВА — ДВА ЗНАЧЕННЯ».
-7. «КОД ПРИНАЛЕЖНОСТІ».
-8. Video: «Кожен елемент важливий».
-9. «ЕКСКЛЮЗИВНІСТЬ В ДЕТАЛЯХ».
-10. «ЕСТЕТИКА СТИХІЙ».
-11. «КОЛЕКЦІЯ DONECK».
-12. «ОДНА ІСТОРІЯ. ОДИН ТИРАЖ.»
-13. «ТЕХНІЧНІ ДЕТАЛІ».
-14. Footer / «MADE IN UKRAINE» and official collaboration.
+1. Hero / header (`#siteHeader`, `#hero`) — full-viewport video background.
+2. «Орнамент як дороговказ» (`#ornament`).
+3. «Час гартує пам'ять» (`#time`).
+4. «Збережена спадщина — Донеччина» (`#code`) — leather-strap model.
+5. «Збережена спадщина — Донеччина», continued (`#code-2`) — milanese model.
+6. «Пальма Мерцалова» (`#history`).
+7. Video: «Кожен Елемент Важливий» (`#element`).
+8. «Дорога додому» (`#details`) — horizontal details cards.
+9. Closing scene «Збережена спадщина. Час гартує пам'ять» (`#esthetics`).
+
+The page has no footer, navigation menu, carousels, or accordion in its
+current markup.
 
 Do not add, remove, merge, reorder, or rename these blocks unless the user
 explicitly changes the design scope.
@@ -63,22 +64,23 @@ explicitly changes the design scope.
 Use sources in this order:
 
 1. explicit user instructions in the current task;
-2. `assets/docs/Doneck-LandingPage-v2.jpg`;
-3. the vertical-grid references in `assets/docs/grid/`;
-4. the matching section reference in `assets/docs/`;
-5. the implemented page, when it represents an approved later correction;
-6. `CLAUDE.md`;
-7. this file and `README.md`.
+2. the implemented page, when it represents an approved correction;
+3. `CLAUDE.md`;
+4. this file and `README.md`.
 
-The full mockup defines section order, layout, copy, proportions, and visual
-hierarchy. Section references define local composition and details. Approved
-later corrections already represented in code include mobile animation
-polish, stronger motion, the clean creation poster, the separate play icon,
-HTML-rendered video text, and the shared 1440 / 994 / 468 px layout system.
+`assets/docs/` is currently empty — the earlier full-page mockup and the
+vertical-grid references were removed from the repository. If design
+references are re-added, they take priority again for section order, layout,
+copy, proportions, and visual hierarchy. Approved later corrections already
+represented in code include mobile animation polish, stronger motion, the
+`reveal--soft` variants, the vector vyshyvanka mosaic, the ornament flight,
+the dark esthetics treatment, the HTML-rendered video label, HEVC + H.264
+video delivery, and the shared 1440 / 994 / 468 px layout system.
 
 Never invent marketing copy, product facts, new sections, or navigation.
-There is no navigation menu in the authoritative mockup. `main.js` keeps a
-guarded `#navToggle` / `#mainNav` contract only for possible future use.
+The approved page has no navigation menu. The `#navToggle` / `#mainNav`
+logic is kept in `main.js` as commented-out reference code for possible
+future use.
 
 ## Non-negotiable implementation rules
 
@@ -98,8 +100,9 @@ guarded `#navToggle` / `#mainNav` contract only for possible future use.
 11. Do not use `assets/docs/` as a section background or production content
     image. Extract temporary media to `assets/images/`.
 12. Do not place readable copy inside newly created raster images. The
-    «Переглянути ідею створення» label is real HTML with absolute positioning;
-    its play control uses `assets/images/play.png`.
+    «Кожен Елемент Важливий» video label is real HTML; its play control uses
+    `assets/images/play.webp` with the pressed state
+    `assets/images/play-active.webp` swapped in via `data-active-src`.
 13. Do not edit `00-reset.css` for component or layout fixes. Change it only
     when a reset-level correction is genuinely necessary and re-test the whole
     page.
@@ -136,8 +139,7 @@ The canonical layout tokens are:
 
 `.doneck-container` owns the single page gutter. Nested
 `.doneck-sub-container` and `.doneck-text-section` use `min(100%, token)`
-and must not subtract the page gutter again. The details scroller remains wide,
-but its first card aligns to the left edge of the 994 px grid on desktop.
+and must not subtract the page gutter again.
 
 The responsive system follows the default Elementor breakpoints: desktop above
 `1024px`, tablet from `768px` through `1024px`, and mobile at `767px` and
@@ -163,12 +165,16 @@ Do not rename these hooks without updating and testing both HTML and JS:
 - `#siteHeader` — receives `is-scrolled` after `scrollY > 8`.
 - `#hero` with `[data-parallax="layer"]` — fine-pointer hero parallax.
 - `.reveal` — IntersectionObserver entrance animation.
-- `.reveal--right`, `.reveal--left` — directional reveal variants.
+- `.reveal--right`, `.reveal--left`, `.reveal--soft` — directional and soft
+  reveal variants (`--left` is supported but currently unused in markup).
 - `data-delay="N"` — reveal delay in milliseconds, mirrored to `--d`.
 - `[data-scroll-scene]` — section-level RAF scroll progress.
 - `[data-scroll-item]` — independent item-level scroll progress; currently
-  used by both esthetics scenes and the ornament composition.
-- `[data-video-player]` — custom video component.
+  used by the ornament composition and the esthetics scene figure.
+- `[data-video-player]` — custom video component (play/pause, `is-playing`,
+  `aria-pressed`, Ukrainian play/pause label swap, inline playback only).
+- `.doneck-play-icon[data-active-src]` — resting play icon; JS clones it into
+  a `.doneck-play-icon--active` copy that uses the `data-active-src` image.
 - `[data-carousel]` — shared carousel root.
 - `[data-carousel-slide]` — carousel slides.
 - `[data-carousel-prev]`, `[data-carousel-next]`, `[data-carousel-dots]` —
@@ -183,8 +189,9 @@ Do not rename these hooks without updating and testing both HTML and JS:
 - `data-mosaic-vector` — path to the offline-traced ornament SVG
   (`doneck-vyshyvanka.svg`).
 - `is-assembled` — mosaic assembly trigger, observed on the local composition
-  container (`.doneck-time__facts` or the heritage `.item-3`), never on the
-  whole section.
+  container (`.doneck-time__facts`, a heritage
+  `.doneck-heritage__composition-item`, or `.doneck-details__ornament`),
+  never on the whole section.
 - `is-static` — static mosaic mode used for reduced motion, missing
   `IntersectionObserver`, or any fetch/parse failure.
 - `[data-ornament-flight]` — the «Орнамент як дороговказ» composition; a
@@ -204,6 +211,13 @@ Do not rename these hooks without updating and testing both HTML and JS:
 `#navToggle` and `#mainNav` are optional. JS must continue to work when both
 are absent.
 
+Carousel, accordion, and the artefact / point / footer scene writers stay in
+`main.js` but are dormant on this page — none of their hooks exist in the
+current markup. Keep them working for the WordPress theme, but do not treat
+their behavior as visible page behavior. The hero `[data-parallax="layer"]`
+hook is likewise dormant: the hero message layer is commented out of the
+markup.
+
 ## Current interaction and motion behavior
 
 - One `requestAnimationFrame` scroll loop updates CSS variables for all
@@ -214,30 +228,29 @@ are absent.
 - Reveal animation uses IntersectionObserver with threshold `0.08` and bottom
   root margin `-6%`. Mobile content begins partially visible so failed or late
   observation never makes text disappear.
-- «Артефакт»: watch dims while copy rises over it.
-- «Точка відліку»: cruiser sinks first, right copy enters second, left copy
-  enters third.
-- «Операції»: title rises, media/copy group enters from the right with delay.
-- «Код» and «Історія»: opposing horizontal text motion and image masks.
-- Both «Естетика стихій» scenes calculate their own brightness, saturation,
-  rise, and scale progress.
+- Heritage scenes (`#code`, `#code-2`): copy slides in horizontally while an
+  image mask opens (`--scene-x-negative`, `--scene-mask`).
+- «Пальма Мерцалова» (`#history`): copy enters from the right with a mask; on
+  mobile the engraved case-back image rises into place.
+- The esthetics figure (`[data-scroll-item]` in `#esthetics`) computes its own
+  brightness, saturation, rise, and scale progress.
+- JS syncs the header and hero height to `window.innerHeight`.
 - «Орнамент як дороговказ»: the ornament logo flies from the stele arch onto
   the watch dial on a scroll-linked segment of the composition progress
   (smoothstep-eased, reversible, transform-only). The segment starts only when
   the whole logo has entered the viewport (start derived from live anchor rects
   every frame); anchors are re-measured every frame, so alignment holds at
   every width.
-- Footer flag scales from enlarged to normal as the footer enters.
-- All three carousels share one `5000ms` autoplay configuration, generated
-  dots, keyboard arrows, hover/focus pause, hidden-tab pause, and reduced-motion
-  pause, plus horizontal swipe. `ENABLE_CAROUSEL_SWIPE_ON_ALL_SCREENS` selects
-  swipe at every width or at `1024px` and below. Product carousels also have
-  arrows; the footer workshop gallery does not.
-- Both story videos play inline because
-  `ENABLE_FULLSCREEN_ON_CLICK === false`.
-- Details use native horizontal scroll-snap, touch scrolling, pointer drag, and
-  keyboard arrows.
-- The accordion animates panel height and rotates `+` into `×`.
+- All four vyshyvanka mosaics (`#time`, both heritage scenes, the details
+  corner) fetch and sanitize `doneck-vyshyvanka.svg`, then assemble their
+  paths in a radial wave triggered by the local composition entering the
+  viewport.
+- The story video plays inline because
+  `ENABLE_FULLSCREEN_ON_CLICK === false`; the play icon swaps to its active
+  state while playing.
+- Details cards carry `scroll-snap-align` and the `data-drag-scroller` JS
+  (pointer drag, keyboard arrows), but the current layout has no horizontal
+  overflow, so scrolling stays inactive until the card set changes.
 
 Motion is intentionally more pronounced on desktop and restrained on screens
 up to `767px`. Never make mobile text fully invisible before reveal. Never
@@ -248,17 +261,21 @@ disable the mobile motion entirely unless reduced motion is requested.
 - Hero video: `assets/videos/doneck-hero.mp4`. Element story video:
   `assets/videos/doneck-predmet.mp4`. Each ships as HEVC with an H.264
   fallback (`-h264.mp4`); originals are kept in `assets/videos.original/`.
-- Hero poster: `assets/images/header-video-placeholder.jpg`.
-- Creation poster: `assets/images/creation-poster.png`.
-- Creation play icon: `assets/images/play.png`.
-- Element poster: `assets/images/element-poster.jpg`.
-- Product CTAs temporarily target `/product/doneck-blue` and
-  `/product/doneck-white`.
-- Product IDs/slugs and final content videos will be replaced later.
-- Some images in `assets/images/` are crops extracted from design references
-  and are temporary until final source assets arrive.
-- The current Open Graph image still references the full mockup as a temporary
-  metadata fallback. Do not use that file in visible section styling.
+- Hero poster: `assets/images/header-video-placeholder-horizontal.webp`.
+- Story video poster: `assets/images/doneck-predmet-placeholder.webp`.
+- Play icon: `assets/images/play.webp`, pressed state
+  `assets/images/play-active.webp` (swapped via `data-active-src`).
+- Product CTAs target the shop routes
+  `/watches/kd-135-524-donechchyna-zberezhena-spadshhyna/` (leather strap,
+  heritage scene 1 and esthetics) and
+  `/watches/kd-235-524-donechchyna-zberezhena-spadshhyna/` (milanese
+  bracelet, heritage scene 2).
+- Some images in `assets/images/` are temporary placeholders or crops until
+  final source assets arrive.
+- The `og:image` metadata still references
+  `assets/docs/Doneck-LandingPage-v2.jpg`, which no longer exists in the
+  repository — replace it with a real share image before launch. Do not use
+  design references in visible section styling.
 
 ## Accessibility and reduced motion
 
@@ -267,7 +284,8 @@ disable the mobile motion entirely unless reduced motion is requested.
 - Maintain `aria-label`, `aria-pressed`, `aria-expanded`, `aria-current`,
   `aria-hidden`, and `aria-controls` behavior.
 - Keep visible `:focus-visible` styles.
-- Do not remove keyboard support from videos, carousels, details, or accordion.
+- Do not remove keyboard support from videos, the details scroller, or any
+  carousel/accordion markup (dormant modules included).
 - Smooth scroll runs only under `prefers-reduced-motion: no-preference`.
 - Reduced motion must:
   - reveal all content immediately;
@@ -288,12 +306,11 @@ disable the mobile motion entirely unless reduced motion is requested.
   PHP templates.
 - Avoid coupling one section’s layout to another section’s DOM structure.
 - Theme templates reference theme copies of the static assets (for the
-  Donechyna page: `<theme>/assets/donechyna/images/…`). The repo tracks only
-  `theme/template-parts/` and `theme/functions.php`, so copy every new asset
-  from `assets/images/` into the deployed theme’s `assets/donechyna/images/`
+  Donechyna page: `<theme>/assets/donechyna/images/…`). The repo tracks
+  `theme/functions.php`, `theme/template-parts/`, and the
+  `theme/taxonomy-product_cat-*.php` files, so copy every new asset from
+  `assets/images/` into the deployed theme’s `assets/donechyna/images/`
   directory as part of deployment.
-
-## Required validation
 
 ## Reducing video size
 
@@ -354,6 +371,8 @@ explicit codec strings so browsers without HEVC skip to the fallback. The
 
 Originals stay in `assets/videos.original/`.
 
+## Required validation
+
 Serve the page over HTTP:
 
 ```bash
@@ -370,12 +389,12 @@ Before handing off a visual or interaction change:
 6. test at least `1440`, `1025`, `1024`, `768`, `767`, `390`, and `320` px
    when layout or motion changed;
 7. at desktop width verify the 20 px wide-container gutter, centered 994 px
-   primary grid, 468 px copy measure, and details-card alignment;
-8. scroll through all 14 blocks;
+   primary grid, and 468 px copy measure;
+8. scroll through all 9 blocks;
 9. verify no horizontal page scrolling, hidden readable text, broken media, or
    console errors;
-10. test both videos, both carousels, details drag/keyboard scrolling, all
-    accordion behavior, CTA links, focus styles, and reduced motion;
+10. test the hero and story videos, details drag/keyboard scrolling, all four
+    mosaics, the ornament flight, CTA links, focus styles, and reduced motion;
 11. verify the page remains readable with JavaScript disabled.
 
 Do not report completion based only on static code inspection when the task
