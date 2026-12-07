@@ -62,6 +62,12 @@
   transform: translateX(-110px) scale(0.975);
 }
 
+/* М'який варіант: невеликий підйом знизу для дрібніших текстових блоків */
+.js .reveal--soft {
+  filter: blur(4px);
+  transform: translateY(34px);
+}
+
 .js .reveal.is-visible {
   opacity: 1;
   filter: none;

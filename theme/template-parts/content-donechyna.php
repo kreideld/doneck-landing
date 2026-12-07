@@ -44,7 +44,7 @@ if (!defined("ABSPATH")) {
                           <span class="doneck-ornament__anchor doneck-ornament__anchor--end" data-ornament-anchor="end" aria-hidden="true"></span>
                       </div>
                   </div>
-                  <div class="doneck-ornament__composition-right">
+                  <div class="doneck-ornament__composition-right reveal reveal--right" data-delay="160">
                       <p>Стела «Донецька область» стоїть на в'їзді в Донецький регіон. Для тисяч людей вона була першим знаком: дім уже близько.
                       </p>
                       <p>Її орнамент ми перенесли на циферблат. Ті самі лінії, що зустрічали вас на дорозі, тепер щодня перед очима, як нагадування: «Дім —  завжди поруч»</p>
@@ -96,15 +96,15 @@ if (!defined("ABSPATH")) {
       <div class="doneck-container">
         <div class="doneck-sub-container doneck-heritage__inner">
           <h2 class="doneck-section-title reveal">Збережена спадщина — Донеччина</h2>
-          <h3 class="doneck-section-sub-title">час гартує пам'ять</h3>
+          <h3 class="doneck-section-sub-title reveal reveal--soft" data-delay="160">час гартує пам'ять</h3>
           <div class="doneck-heritage__composition">
               <div class="doneck-heritage__composition-item item-1">
                   <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-valeria-1.webp" alt="Збережена спадщина — Донеччина" loading="lazy" />
               </div>
               <div class="doneck-heritage__composition-item item-2">
-                  <p><strong>Лімітована колекція. <br/>
+                  <p class="reveal reveal--soft"><strong>Лімітована колекція. <br/>
                   300 годинників. </strong></p>
-                  <p>Кожен годинник — це частинка дому, яку можна взяти із собою.</p>
+                  <p class="reveal reveal--soft" data-delay="150">Кожен годинник — це частинка дому, яку можна взяти із собою.</p>
               </div>
               <div class="doneck-heritage__composition-item item-3">
                   <figure class="doneck-heritage__ornament doneck-mosaic" data-mosaic data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
@@ -133,9 +133,9 @@ if (!defined("ABSPATH")) {
                   <a class="doneck-buy-btn" href="/watches/kd-235-524-donechchyna-zberezhena-spadshhyna/">купити</a>
               </div>
               <div class="doneck-heritage__composition-item item-2">
-                  <p><strong>Лімітована колекція. <br/>
+                  <p class="reveal reveal--soft"><strong>Лімітована колекція. <br/>
                   300 годинників. </strong></p>
-                  <p>Він нагадує: дім завжди поруч.Донецьк — це Україна.</p>
+                  <p class="reveal reveal--soft" data-delay="150">Він нагадує: дім завжди поруч.Донецьк — це Україна.</p>
               </div>
               <div class="doneck-heritage__composition-item item-1">
                   <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-valeria-2.webp" alt="Збережена спадщина — Донеччина" loading="lazy" />
@@ -156,9 +156,9 @@ if (!defined("ABSPATH")) {
               <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-palm.webp" alt="Гравіювання та індивідуальний номер на задній кришці годинника DONECK" width="480" height="340" loading="lazy" />
             </figure>
             <div class="doneck-palm__copy doneck-text-section">
-              <p>Найдорожче носимо найближче.</p>
-              <p>Кована пальма — символ Донеччини, який упізнає кожен, хто звідти.</p>
-              <p>Ми розмістили її на задній кришці. Там годинник торкається зап'ястя.</p>
+              <p class="reveal reveal--soft">Найдорожче носимо найближче.</p>
+              <p class="reveal reveal--soft" data-delay="120">Кована пальма — символ Донеччини, який упізнає кожен, хто звідти.</p>
+              <p class="reveal reveal--soft" data-delay="240">Ми розмістили її на задній кришці. Там годинник торкається зап'ястя.</p>
             </div>
           </div>
         </div>
@@ -221,10 +221,10 @@ if (!defined("ABSPATH")) {
     <section class="doneck-esthetics doneck-scroll-scene" id="esthetics" data-scroll-scene>
       <div class="doneck-container">
         <div class="doneck-sub-container doneck-esthetics__inner">
-          <header class="doneck-esthetics__header reveal">
-            <h2>Збережена спадщина</h2>
-            <h3>Час гартує пам'ять</h3>
-            <p>Спадщина — це передусім образи, що живуть у пам'яті. Стела «Донецька область». Пальма Мерцалова. Донецьк, шахти, степ. Візуальний код регіону, який упізнаєш без підпису.</p>
+          <header class="doneck-esthetics__header">
+            <h2 class="reveal">Збережена спадщина</h2>
+            <h3 class="reveal reveal--soft" data-delay="140">Час гартує пам'ять</h3>
+            <p class="reveal reveal--soft" data-delay="280">Спадщина — це передусім образи, що живуть у пам'яті. Стела «Донецька область». Пальма Мерцалова. Донецьк, шахти, степ. Візуальний код регіону, який упізнаєш без підпису.</p>
           </header>
           <figure class="doneck-esthetics__scene doneck-esthetics__scene--fire" data-scroll-item>
             <img class="doneck-esthetics__background" src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-footer-bg.png" alt="Час гартує пам'ят. Час гартує пам'ять" width="2816" height="1536" loading="lazy" />

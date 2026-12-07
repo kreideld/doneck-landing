@@ -429,10 +429,10 @@
 /* Відеоплеєри */
 .doneck-video-section {
   padding-block: var(--doneck-section-space);
-  background: radial-gradient(circle at 20% 40%, var(--doneck-glow-video-blue), transparent 36%), radial-gradient(circle at 80% 40%, var(--doneck-glow-video-blue), transparent 36%);
+  background: radial-gradient(circle at 20% 40%, var(--doneck-glow-video-black), transparent 36%), radial-gradient(circle at 80% 40%, var(--doneck-glow-video-black), transparent 36%);
 
   &.small-gradient {
-    background: radial-gradient(circle at 20% 40%, var(--doneck-glow-video-blue), transparent 24%), radial-gradient(circle at 80% 40%, var(--doneck-glow-video-blue), transparent 24%);
+    background: radial-gradient(circle at 20% 40%, var(--doneck-glow-video-black), transparent 24%), radial-gradient(circle at 80% 40%, var(--doneck-glow-video-black), transparent 24%);
   }
 
   .doneck-video-section__inner {
@@ -648,7 +648,10 @@
 /* Збережена спадщина - Footer */
 .doneck-esthetics {
   padding-block: var(--doneck-section-space);
-  border-bottom: var(--doneck-section-border-width) solid var(--doneck-section-border-color);
+  /* Чорне тло: краї фото сцени практично чорні, тож сіре тло сторінки
+     робило картинку «обрізаною» — на чорному шов зникає */
+  background: var(--doneck-black);
+  border-bottom: var(--doneck-section-border-width) solid rgba(255, 255, 255, 0.2);
 
   .doneck-esthetics__inner {
     display: flex;
@@ -684,6 +687,20 @@
     width: min(calc(100vw - (var(--doneck-container-horizontal-margin) * 2)), 1408px);
     height: clamp(40px, 54.55vw, 768px);
     isolation: isolate;
+  }
+
+  /* Краї фото плавно розчиняються у чорному тлі секції
+     (згори сильніше — терикон підрізаний верхнім краєм знімка) */
+  .doneck-esthetics__scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, var(--doneck-black) 0%, transparent 22%),
+      linear-gradient(0deg, var(--doneck-black) 0%, transparent 14%),
+      linear-gradient(90deg, var(--doneck-black) 0%, transparent 8% 92%, var(--doneck-black) 100%);
   }
 
   .doneck-esthetics__background {
@@ -1519,6 +1536,11 @@
       transform: translateX(-42px) scale(0.985);
     }
 
+    .reveal--soft {
+      filter: blur(2px);
+      transform: translateY(18px);
+    }
+
     .reveal.is-visible {
       opacity: 1;
       filter: none;
@@ -1555,10 +1577,11 @@
       margin-bottom: 0;
     }
 
-    /* У колонці годинник (власна ширина 668px) центруємо, поки контейнер
-       ширший за нього — інакше блок притиснутий ліворуч із порожниною справа */
+    /* Колонка розтягується на всю ширину контейнера, щоб відсотки в ширині
+       годинника були детермінованими; сам годинник обмежується й центрується
+       окремим правилом нижче */
     .doneck-heritage__composition-item.item-3 {
-      align-self: center;
+      align-self: stretch;
     }
 
     .doneck-heritage__copy {
@@ -1575,10 +1598,17 @@
     }
   }
 
+  /* Годинник у колонці — той самий розмір, що й у композиції
+     «Орнамент як дороговказ»; мозаїку-тло не змінюємо */
+  .doneck-heritage .doneck-heritage__composition-item.item-3 > img {
+    width: min(300px, 64%);
+    margin-inline: auto;
+  }
+
   .doneck-video-section {
-    background: radial-gradient(circle at 10% 40%, var(--doneck-glow-video-blue), transparent 29%), radial-gradient(circle at 90% 40%, var(--doneck-glow-video-blue), transparent 29%);
+    background: radial-gradient(circle at 10% 40%, var(--doneck-glow-video-black), transparent 29%), radial-gradient(circle at 90% 40%, var(--doneck-glow-video-black), transparent 29%);
     &.small-gradient {
-      background: radial-gradient(circle at 10% 40%, var(--doneck-glow-video-blue), transparent 29%), radial-gradient(circle at 90% 40%, var(--doneck-glow-video-blue), transparent 29%);
+      background: radial-gradient(circle at 10% 40%, var(--doneck-glow-video-black), transparent 29%), radial-gradient(circle at 90% 40%, var(--doneck-glow-video-black), transparent 29%);
     }
     .doneck-video-player--creation,
     .doneck-video-player--element {
@@ -1647,6 +1677,12 @@
       flex-basis: 100%;
       padding: 2rem 1.5rem;
     }
+  }
+
+  /* Текстовий блок стели на мобільному — на всю ширину екрана
+     (без вузької колонки 240px, успадкованої з планшета) */
+  .doneck-ornament .doneck-ornament__composition-right p {
+    max-width: 100%;
   }
   .doneck-details {
     .doneck-details__wrapper {
@@ -1811,7 +1847,8 @@
   .js {
     .reveal,
     .reveal--right,
-    .reveal--left {
+    .reveal--left,
+    .reveal--soft {
       opacity: 1;
       filter: none;
       transform: none;
