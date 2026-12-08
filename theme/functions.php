@@ -1,80 +1,57 @@
 <?php
 
-// Neptune Category Styles
-function enqueue_neptune_category_styles()
-{
-    if (is_product_category("npetune")) {
-
-        wp_dequeue_style( 'elementor-frontend' );
-        wp_deregister_style( 'elementor-frontend' );
-        wp_dequeue_style( 'elementor-global' );
-        wp_deregister_style( 'elementor-global' );
-        wp_dequeue_style( 'elementor-icons' );
-        wp_deregister_style( 'elementor-icons' );
-        wp_dequeue_style( 'elementor-pro' );
-        wp_deregister_style( 'elementor-pro' );
-
-        wp_enqueue_style("neptune-styles", get_stylesheet_directory_uri() . "/assets/css/styles.css", [], "1.0.0");
-    }
-}
-add_action("wp_enqueue_scripts", "enqueue_neptune_category_styles",999);
-
 // Donechyna Category Styles
 function enqueue_donechyna_category_styles()
 {
     if (is_product_category("donechyna")) {
 
-        wp_dequeue_style( 'elementor-frontend' );
-        wp_deregister_style( 'elementor-frontend' );
-        wp_dequeue_style( 'elementor-global' );
-        wp_deregister_style( 'elementor-global' );
-        wp_dequeue_style( 'elementor-icons' );
-        wp_deregister_style( 'elementor-icons' );
-        wp_dequeue_style( 'elementor-pro' );
-        wp_deregister_style( 'elementor-pro' );
+        $dir  = "/assets/donechyna/css";
+        $base = get_stylesheet_directory() . $dir;
+        $uri  = get_stylesheet_directory_uri() . $dir;
 
-        // Версія за mtime: повернені відвідувачі та CDN не мають отримувати
-        // старі CSS/JS під новим HTML — інакше орнаменти-мозаїки лишаться
-        // порожніми (розмітка є, а збірка прийти не змогла).
-        $styles_path = get_stylesheet_directory() . "/assets/css/donechyna/styles.css";
-        $styles_ver = file_exists($styles_path) ? (string) filemtime($styles_path) : "1.0.0";
+        // Частини окремими <link> з версією filemtime(): кожен файл скидає
+        // свій кеш сам при заливці. styles.css (лише @import) не підключаємо —
+        // версія на entry не скидає кеш імпортованих частин.
+        $parts = [
+            "00-reset.css",
+            "10-tokens.css",
+            "20-base.css",
+            "30-layout.css",
+            "40-components.css",
+        ];
 
-        wp_enqueue_style("donechyna-styles", get_stylesheet_directory_uri() . "/assets/css/donechyna/styles.css", [], $styles_ver);
+        $prev = [];
+        foreach ($parts as $i => $file) {
+            $handle = "donechyna-css-" . $i;
+            $path   = "$base/$file";
+
+            wp_enqueue_style(
+                $handle,
+                "$uri/$file",
+                $prev, // ланцюжок залежностей зберігає порядок як в @import
+                file_exists($path) ? (string) filemtime($path) : "1.0.0"
+            );
+
+            $prev = [$handle];
+        }
     }
 }
-add_action("wp_enqueue_scripts", "enqueue_donechyna_category_styles",999);
-
-// Neptune Category Scripts
-function enqueue_neptune_category_scripts()
-{
-    if (is_product_category("npetune")) {
-        wp_enqueue_script(
-            "neptune-script",
-            get_stylesheet_directory_uri() . "/assets/js/main.js",
-            [],
-            "1.0.0",
-            true,
-        );
-    }
-}
-add_action("wp_enqueue_scripts", "enqueue_neptune_category_scripts");
+add_action("wp_enqueue_scripts", "enqueue_donechyna_category_styles", 99);
 
 // Donechyna Category Scripts
 function enqueue_donechyna_category_scripts()
 {
     if (is_product_category("donechyna")) {
-        $script_path = get_stylesheet_directory() . "/assets/js/donechyna/main.js";
-        $script_ver = file_exists($script_path) ? (string) filemtime($script_path) : "1.0.0";
-
+        $path = get_stylesheet_directory() . "/assets/donechyna/js/main.js";
         wp_enqueue_script(
             "donechyna-script",
-            get_stylesheet_directory_uri() . "/assets/js/donechyna/main.js",
+            get_stylesheet_directory_uri() . "/assets/donechyna/js/main.js",
             [],
-            $script_ver,
-            true,
+            file_exists($path) ? (string) filemtime($path) : "1.0.1",
+            true
         );
     }
 }
-add_action("wp_enqueue_scripts", "enqueue_donechyna_category_scripts");
+add_action("wp_enqueue_scripts", "enqueue_donechyna_category_scripts", 99);
 
 ?>

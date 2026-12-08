@@ -1,6 +1,7 @@
 /* =====================================================================
    DONECK — взаємодії промосторінки
    Увесь код працює без залежностей і без генерації контенту.
+   v1.1 - 9/12/206
    ===================================================================== */
 (() => {
   "use strict";
@@ -148,9 +149,7 @@
     // 5% відступу від низу в'юпорта, — потім логотип сідає на нього. Де політ
     // і так не перетинає лінію, кламп не діє.
     const flightBottomDelta = endRect.bottom - startRect.bottom;
-    const safeFlight = flightBottomDelta > 0
-      ? clamp(Math.min(eased, (viewportHeight * (1 - ORNAMENT_FLIGHT_CONFIG.bottomMargin) - startRect.bottom) / flightBottomDelta))
-      : eased;
+    const safeFlight = flightBottomDelta > 0 ? clamp(Math.min(eased, (viewportHeight * (1 - ORNAMENT_FLIGHT_CONFIG.bottomMargin) - startRect.bottom) / flightBottomDelta)) : eased;
 
     // Розчинення логотипа після приземлення: коли верх зображення годинника
     // піднімається до fadeStartViewport висоти в'юпорта, плавно (smoothstep)
@@ -163,21 +162,14 @@
     // Якщо вікно стискається (дуже широкий/низький в'юпорт), знаменник з
     // підлогою 0.01 все одно завершує розчинення на fadeEnd.
     const fadeTravelPerProgress = viewportHeight + compRect.height * 0.55;
-    const fadeTriggerTop = ornamentWatchImage
-      ? ornamentWatchImage.getBoundingClientRect().top
-      : endRect.top;
-    const fadeSafeProgress = progress
-      + (endRect.bottom - viewportHeight * (1 - ORNAMENT_FLIGHT_CONFIG.bottomMargin)) / fadeTravelPerProgress;
-    const fadeStartProgress = Math.max(
-      progress + (fadeTriggerTop - viewportHeight * ORNAMENT_FLIGHT_CONFIG.fadeStartViewport) / fadeTravelPerProgress,
-      ORNAMENT_FLIGHT_CONFIG.end,
-      fadeSafeProgress,
-    );
+    const fadeTriggerTop = ornamentWatchImage ? ornamentWatchImage.getBoundingClientRect().top : endRect.top;
+    const fadeSafeProgress = progress + (endRect.bottom - viewportHeight * (1 - ORNAMENT_FLIGHT_CONFIG.bottomMargin)) / fadeTravelPerProgress;
+    const fadeStartProgress = Math.max(progress + (fadeTriggerTop - viewportHeight * ORNAMENT_FLIGHT_CONFIG.fadeStartViewport) / fadeTravelPerProgress, ORNAMENT_FLIGHT_CONFIG.end, fadeSafeProgress);
     const fadeLinear = clamp((progress - fadeStartProgress) / Math.max(ORNAMENT_FLIGHT_CONFIG.fadeEnd - fadeStartProgress, 0.01));
     const fade = fadeLinear * fadeLinear * (3 - 2 * fadeLinear);
 
-    ornamentLogo.style.setProperty("--ornament-flight-dx", `${((endRect.left + endRect.width / 2) - (startRect.left + startRect.width / 2)).toFixed(2)}px`);
-    ornamentLogo.style.setProperty("--ornament-flight-dy", `${((endRect.top + endRect.height / 2) - (startRect.top + startRect.height / 2)).toFixed(2)}px`);
+    ornamentLogo.style.setProperty("--ornament-flight-dx", `${(endRect.left + endRect.width / 2 - (startRect.left + startRect.width / 2)).toFixed(2)}px`);
+    ornamentLogo.style.setProperty("--ornament-flight-dy", `${(endRect.top + endRect.height / 2 - (startRect.top + startRect.height / 2)).toFixed(2)}px`);
     ornamentLogo.style.setProperty("--ornament-flight-scale", (endRect.width / startRect.width).toFixed(4));
     ornamentLogo.style.setProperty("--ornament-flight", safeFlight.toFixed(4));
     ornamentLogo.style.setProperty("--ornament-fade", fade.toFixed(4));
@@ -199,11 +191,7 @@
     // Колір годинника завершується на 20% раніше (0.8 замість 1.0) — рампа крутіша.
     const watchColorT = Math.min(progress / 0.8, 1);
     // Фон розчиняється у чорному: з 45% прогресу, темний (0.25) на 70%, до 0.15 на 100%.
-    const backgroundOpacity = progress <= 0.45
-      ? 1
-      : progress <= 0.7
-        ? 1 - ((progress - 0.45) / 0.25) * 0.75
-        : 0.25 - ((progress - 0.7) / 0.3) * 0.1;
+    const backgroundOpacity = progress <= 0.45 ? 1 : progress <= 0.7 ? 1 - ((progress - 0.45) / 0.25) * 0.75 : 0.25 - ((progress - 0.7) / 0.3) * 0.1;
 
     item.style.setProperty("--item-progress", progress.toFixed(4));
     item.style.setProperty("--scene-brightness", (0.6 + progress * 0.6).toFixed(3));
@@ -703,10 +691,7 @@
   const mosaicReversible = new WeakSet();
 
   // Запасний порядок, якщо getBBox недоступний: рівномірно випадкові затримки
-  const fallbackDelays = (count) =>
-    Array.from({ length: count }, () =>
-      Math.round(Math.random() * (MOSAIC_CONFIG.radialSpan + MOSAIC_CONFIG.radialJitter)),
-    );
+  const fallbackDelays = (count) => Array.from({ length: count }, () => Math.round(Math.random() * (MOSAIC_CONFIG.radialSpan + MOSAIC_CONFIG.radialJitter)));
 
   // Векторний варіант: точна геометрія трасується офлайн з 2K-апскейлу
   // орнаменту (assets/images/doneck-vyshyvanka.svg); скрипт лише завантажує
@@ -727,9 +712,7 @@
         if (dist > maxDist) maxDist = dist;
       });
       // Радіальна хвиля від центру зірки до країв + легкий випадковий розкид
-      delays = distances.map((dist) =>
-        Math.round((maxDist > 0 ? dist / maxDist : 0) * MOSAIC_CONFIG.radialSpan + Math.random() * MOSAIC_CONFIG.radialJitter),
-      );
+      delays = distances.map((dist) => Math.round((maxDist > 0 ? dist / maxDist : 0) * MOSAIC_CONFIG.radialSpan + Math.random() * MOSAIC_CONFIG.radialJitter));
     } catch (error) {
       delays = fallbackDelays(cubes.length);
     }
@@ -795,12 +778,7 @@
   // секцією: секція на мобільних набагато вища за орнамент, і збірка
   // завершувалася б до того, як орнамент з'явиться на екрані.
   // У «Дорозі додому» локальною композицією є сама фігура орнамента.
-  const mosaicTarget = (figure) =>
-    figure.closest(
-      ".doneck-time__facts, .doneck-heritage__composition-item, .doneck-details__ornament",
-    ) ||
-    figure.closest("section") ||
-    figure;
+  const mosaicTarget = (figure) => figure.closest(".doneck-time__facts, .doneck-heritage__composition-item, .doneck-details__ornament") || figure.closest("section") || figure;
 
   const animatedMosaic = !reducedMotion && "IntersectionObserver" in window;
   const mosaicObserver = animatedMosaic
@@ -833,9 +811,7 @@
     if (!url) return;
     if (!animatedMosaic) {
       // Статичний орнамент: без анімації і спостереження за секцією
-      buildVectorMosaicFromFile(figure, url, { animated: false }).catch(() =>
-        injectMosaicFallbackImage(figure, url),
-      );
+      buildVectorMosaicFromFile(figure, url, { animated: false }).catch(() => injectMosaicFallbackImage(figure, url));
       return;
     }
     buildVectorMosaicFromFile(figure, url)
