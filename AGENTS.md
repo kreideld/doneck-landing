@@ -234,7 +234,11 @@ markup.
 - «Пальма Мерцалова» (`#history`): copy enters from the right with a mask; on
   mobile the engraved case-back image rises into place.
 - The esthetics figure (`[data-scroll-item]` in `#esthetics`) computes its own
-  brightness, saturation, rise, and scale progress.
+  brightness, saturation, rise, and scale progress. From ~45% of the figure
+  progress the background image dissolves into the black section background
+  (opacity 0.25 at 70%, 0.15 by 100%), while the watch colorizes 20% earlier
+  (own `--scene-watch-brightness` / `--scene-watch-saturation`, completed at
+  80% of the progress).
 - JS syncs the header and hero height to `window.innerHeight`.
 - «Орнамент як дороговказ»: the ornament logo flies from the stele arch onto
   the watch dial on a scroll-linked segment of the composition progress

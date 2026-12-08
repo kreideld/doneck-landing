@@ -736,9 +736,10 @@
     max-width: 1408px;
     height: auto;
     filter: brightness(var(--scene-brightness, 1)) saturate(var(--scene-saturation, 1));
+    opacity: var(--scene-background-opacity, 1);
     transform: translateY(var(--scene-background-y, 0)) scale(var(--scene-background-scale, 1));
     transform-origin: center;
-    will-change: filter, transform;
+    will-change: filter, transform, opacity;
   }
 
   .doneck-esthetics__watch {
@@ -753,7 +754,7 @@
     width: clamp(120px, 19.8%, var(--esthetics-watch-width));
     max-width: var(--esthetics-watch-width);
     height: auto;
-    filter: brightness(var(--scene-brightness, 1)) saturate(var(--scene-saturation, 1));
+    filter: brightness(var(--scene-watch-brightness, 1)) saturate(var(--scene-watch-saturation, 1));
     transform: translate(-50%, var(--scene-watch-y, 0)) scale(var(--scene-watch-scale, 1));
     transform-origin: center;
     will-change: filter, transform;

@@ -196,10 +196,21 @@
     const watchEnd = compactMotion ? 100 : 248;
     const watchY = remaining * watchStart - progress * watchEnd;
     const backgroundY = watchY * 0.2;
+    // Колір годинника завершується на 20% раніше (0.8 замість 1.0) — рампа крутіша.
+    const watchColorT = Math.min(progress / 0.8, 1);
+    // Фон розчиняється у чорному: з 45% прогресу, темний (0.25) на 70%, до 0.15 на 100%.
+    const backgroundOpacity = progress <= 0.45
+      ? 1
+      : progress <= 0.7
+        ? 1 - ((progress - 0.45) / 0.25) * 0.75
+        : 0.25 - ((progress - 0.7) / 0.3) * 0.1;
 
     item.style.setProperty("--item-progress", progress.toFixed(4));
     item.style.setProperty("--scene-brightness", (0.6 + progress * 0.6).toFixed(3));
     item.style.setProperty("--scene-saturation", (0.6 + progress * 0.4).toFixed(3));
+    item.style.setProperty("--scene-background-opacity", backgroundOpacity.toFixed(3));
+    item.style.setProperty("--scene-watch-brightness", (0.6 + watchColorT * 0.6).toFixed(3));
+    item.style.setProperty("--scene-watch-saturation", (0.6 + watchColorT * 0.4).toFixed(3));
     item.style.setProperty("--scene-watch-y", `${watchY.toFixed(3)}px`);
     item.style.setProperty("--scene-background-y", `${backgroundY.toFixed(3)}px`);
     item.style.setProperty("--scene-background-scale", (0.985 + progress * 0.015).toFixed(3));
