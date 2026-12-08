@@ -150,7 +150,9 @@
         height: 100%;
         transform: translate3d(calc(var(--ornament-flight-dx, 0px) * var(--ornament-flight, 0)), calc(var(--ornament-flight-dy, 0px) * var(--ornament-flight, 0)), 0) scale(calc(1 + (var(--ornament-flight-scale, 1) - 1) * var(--ornament-flight, 0)));
         transform-origin: center;
-        will-change: transform;
+        /* Розчинення на циферблаті: --ornament-fade 0→1 пише main.js (1 = невидимий) */
+        opacity: calc(1 - var(--ornament-fade, 0));
+        will-change: transform, opacity;
     }
 
     .doneck-ornament__composition-left{
@@ -1892,6 +1894,7 @@
     /* Логотип секції «Орнамент»: залишається на стелі, політ вимкнено */
     .doneck-ornament__logo {
       transform: none;
+      opacity: 1;
       will-change: auto;
     }
   }

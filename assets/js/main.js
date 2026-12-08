@@ -37,15 +37,21 @@
   // фініш — на фіксованому прогресі композиції. minSegment страхує від
   // вироджених сегментів на дуже низьких в'юпортах. bottomMargin — мінімальний
   // відступ нижнього краю логотипа від низу в'юпорта (частка від висоти).
+  // Після приземлення логотип розчиняється: fadeStartViewport — частка висоти
+  // в'юпорта, на яку мав піднятися годинник (початок розчинення), fadeEnd —
+  // прогрес композиції, на якому непрозорість сягає нуля.
   const ORNAMENT_FLIGHT_CONFIG = Object.freeze({
     end: 0.65,
     minSegment: 0.05,
     bottomMargin: 0.05,
+    fadeStartViewport: 0.5,
+    fadeEnd: 0.85,
   });
   const ornamentFlight = document.querySelector("[data-ornament-flight]");
   const ornamentLogo = ornamentFlight ? ornamentFlight.querySelector("[data-ornament-logo]") : null;
   const ornamentStartAnchor = ornamentFlight ? ornamentFlight.querySelector('[data-ornament-anchor="start"]') : null;
   const ornamentEndAnchor = ornamentFlight ? ornamentFlight.querySelector('[data-ornament-anchor="end"]') : null;
+  const ornamentWatchImage = ornamentFlight ? ornamentFlight.querySelector(".doneck-ornament__composition-watch") : null;
 
   const clamp = (value, min = 0, max = 1) => Math.min(Math.max(value, min), max);
 
@@ -119,6 +125,7 @@
     if (reducedMotion) {
       // Домовленість: без анімації логотип залишається на стелі (статичний дизайн)
       ornamentLogo.style.setProperty("--ornament-flight", "0");
+      ornamentLogo.style.setProperty("--ornament-fade", "0");
       return;
     }
 
@@ -145,10 +152,35 @@
       ? clamp(Math.min(eased, (viewportHeight * (1 - ORNAMENT_FLIGHT_CONFIG.bottomMargin) - startRect.bottom) / flightBottomDelta))
       : eased;
 
+    // Розчинення логотипа після приземлення: коли верх зображення годинника
+    // піднімається до fadeStartViewport висоти в'юпорта, плавно (smoothstep)
+    // зводимо непрозорість до нуля на fadeEnd прогресу композиції — далі
+    // годинник без логотипа. Годинник статичний у потоці, тому прогрес, на
+    // якому він перетинає позначку, обчислюється точно з поточних rect без
+    // стану: скрол назад повертає логотип. Старт не раніше фактичної посадки:
+    // посадка = max(кінець сегмента польота, вхід циферблата в безпечну зону),
+    // інакше на низьких в'юпортах логотип почав би танути ще на траєкторії.
+    // Якщо вікно стискається (дуже широкий/низький в'юпорт), знаменник з
+    // підлогою 0.01 все одно завершує розчинення на fadeEnd.
+    const fadeTravelPerProgress = viewportHeight + compRect.height * 0.55;
+    const fadeTriggerTop = ornamentWatchImage
+      ? ornamentWatchImage.getBoundingClientRect().top
+      : endRect.top;
+    const fadeSafeProgress = progress
+      + (endRect.bottom - viewportHeight * (1 - ORNAMENT_FLIGHT_CONFIG.bottomMargin)) / fadeTravelPerProgress;
+    const fadeStartProgress = Math.max(
+      progress + (fadeTriggerTop - viewportHeight * ORNAMENT_FLIGHT_CONFIG.fadeStartViewport) / fadeTravelPerProgress,
+      ORNAMENT_FLIGHT_CONFIG.end,
+      fadeSafeProgress,
+    );
+    const fadeLinear = clamp((progress - fadeStartProgress) / Math.max(ORNAMENT_FLIGHT_CONFIG.fadeEnd - fadeStartProgress, 0.01));
+    const fade = fadeLinear * fadeLinear * (3 - 2 * fadeLinear);
+
     ornamentLogo.style.setProperty("--ornament-flight-dx", `${((endRect.left + endRect.width / 2) - (startRect.left + startRect.width / 2)).toFixed(2)}px`);
     ornamentLogo.style.setProperty("--ornament-flight-dy", `${((endRect.top + endRect.height / 2) - (startRect.top + startRect.height / 2)).toFixed(2)}px`);
     ornamentLogo.style.setProperty("--ornament-flight-scale", (endRect.width / startRect.width).toFixed(4));
     ornamentLogo.style.setProperty("--ornament-flight", safeFlight.toFixed(4));
+    ornamentLogo.style.setProperty("--ornament-fade", fade.toFixed(4));
   };
 
   const setItemProgress = (item, progress, itemRect) => {

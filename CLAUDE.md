@@ -407,6 +407,24 @@ ornament logo flies from the stele arch star onto the watch dial:
   it then lands. This keeps the landing visible on short/wide viewports
   (e.g. 1700×700) and is a no-op wherever the flight already stays above the
   line.
+- After landing the logo dissolves: once the watch image top rises to
+  `ORNAMENT_FLIGHT_CONFIG.fadeStartViewport` (50%) of the viewport height,
+  opacity fades (smoothstep) from 1 to 0 and completes by
+  `ORNAMENT_FLIGHT_CONFIG.fadeEnd` (0.85 of composition progress) — past that
+  point the watch is clean. Because the watch is static in flow (no
+  transform), the trigger progress is derived exactly each frame from the
+  live watch rect and the linear progress formula — stateless, so
+  scrolling back brings the logo back. JS writes `--ornament-fade` (0 =
+  visible, 1 = dissolved) and CSS applies
+  `opacity: calc(1 - var(--ornament-fade, 0))`.
+- The dissolve start never fires before the actual landing: the start
+  progress is the maximum of the 50%-vh watch trigger, the flight-segment end
+  (`ORNAMENT_FLIGHT_CONFIG.end`), and the progress at which the dial anchor
+  enters the 95% safe zone (all derived live from the same linear geometry),
+  so even where the safe-zone clamp delays the landing (e.g. 1700×700), the
+  logo never dissolves mid-flight; a 0.01 denominator floor still completes
+  the dissolve by `fadeEnd` if the window collapses on very wide/short
+  viewports.
 - z-order inside the section stacking context: stage/фон → стартовий якорь
   (`z-index: 1` on the positioned span; the logo img inside is static, so its
   own z-index would not apply) → панель копі (`z-index: 2`) — the logo paints
@@ -416,7 +434,8 @@ ornament logo flies from the stele arch star onto the watch dial:
   `elementFromPoint` never hits the logo — verify paint order visually, not by
   hit-testing.
 - Under `prefers-reduced-motion: reduce` the logo stays on the stele
-  (`--ornament-flight: 0`).
+  (`--ornament-flight: 0`, `--ornament-fade: 0`, CSS forces
+  `transform: none; opacity: 1`).
 
 ### Reveal observer
 

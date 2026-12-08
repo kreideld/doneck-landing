@@ -202,8 +202,9 @@ Do not rename these hooks without updating and testing both HTML and JS:
   and the dial ornament (inside the watch wrapper).
 - `[data-ornament-logo]` / `.doneck-ornament__logo` — the traveling ornament
   logo; without JS it rests exactly on the start anchor. JS writes only
-  `--ornament-flight` (plus cached `--ornament-flight-dx/-dy/-scale`), CSS
-  applies the transform.
+  `--ornament-flight` (plus cached `--ornament-flight-dx/-dy/-scale`) and the
+  post-landing dissolve `--ornament-fade`; CSS applies the transform and the
+  opacity.
 - `[data-accordion]` and `.doneck-accordion__trigger` — technical specs.
 - `aria-controls` on every accordion trigger must reference an existing unique
   panel ID.
@@ -240,7 +241,11 @@ markup.
   (smoothstep-eased, reversible, transform-only). The segment starts only when
   the whole logo has entered the viewport (start derived from live anchor rects
   every frame); anchors are re-measured every frame, so alignment holds at
-  every width.
+  every width. After landing, once the watch rises to ~50% of the viewport
+  height, the logo slowly dissolves (opacity 1 → 0) and is fully gone by ~85%
+  of the composition progress, leaving the watch clean; the dissolve starts
+  only after the logo has landed (never mid-flight) and is scroll-linked and
+  reversible.
 - All four vyshyvanka mosaics (`#time`, both heritage scenes, the details
   corner) fetch and sanitize `doneck-vyshyvanka.svg`, then assemble their
   paths in a radial wave triggered by the local composition entering the
