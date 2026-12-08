@@ -455,6 +455,7 @@
     border-radius: var(--doneck-radius);
     background: var(--doneck-black);
     margin-bottom: clamp(3rem, 6vw, 7rem);
+    box-shadow: rgba(0, 0, 0, 0.65) 0px 5px 15px;
   }
 
   .doneck-video-player.is-playing .doneck-video-player__label,

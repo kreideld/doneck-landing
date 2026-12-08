@@ -233,9 +233,9 @@ if (!defined("ABSPATH")) {
             <p class="reveal reveal--soft" data-delay="280">Спадщина — це передусім образи, що живуть у пам'яті. Стела «Донецька область». Пальма Мерцалова. Донецьк, шахти, степ. Візуальний код регіону, який упізнаєш без підпису.</p>
           </header>
           <figure class="doneck-esthetics__scene doneck-esthetics__scene--fire" data-scroll-item>
-            <img class="doneck-esthetics__background" src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-footer-bg.png" alt="Час гартує пам'ят. Час гартує пам'ять" width="2816" height="1536" loading="lazy" />
+            <img class="doneck-esthetics__background" src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-footer-bg.webp" alt="Час гартує пам'ят. Час гартує пам'ять" width="2816" height="1536" loading="lazy" />
             <div class="doneck-esthetics__watch" >
-                <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-footer.png" alt="Збережена спадщина" width="552" height="914" loading="lazy" />
+                <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-footer.webp" alt="Збережена спадщина" width="552" height="914" loading="lazy" />
                 <a class="doneck-buy-btn" href="/watches/kd-135-524-donechchyna-zberezhena-spadshhyna/">купити</a>
             </div>
 
