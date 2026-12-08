@@ -399,6 +399,14 @@ ornament logo flies from the stele arch star onto the watch dial:
   `--ornament-flight` (smoothstep-eased) plus the cached
   `--ornament-flight-dx/-dy/-scale`; CSS applies a transform-only
   translate3d+scale, so the flight is GPU-smooth and reversible.
+- The eased flight is additionally clamped so the logo's bottom edge never
+  crosses a safe line at `ORNAMENT_FLIGHT_CONFIG.bottomMargin` (5% of the
+  viewport height) above the viewport bottom: the logo's bottom edge is an
+  exact linear interpolation of the anchor bottoms, so clamping the progress
+  alone pauses the logo on its path until the dial enters the safe zone, where
+  it then lands. This keeps the landing visible on short/wide viewports
+  (e.g. 1700×700) and is a no-op wherever the flight already stays above the
+  line.
 - z-order inside the section stacking context: stage/фон → стартовий якорь
   (`z-index: 1` on the positioned span; the logo img inside is static, so its
   own z-index would not apply) → панель копі (`z-index: 2`) — the logo paints

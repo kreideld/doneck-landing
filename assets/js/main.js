@@ -35,10 +35,12 @@
   // обчислюється щокадру з живих rect — політ починається лише коли весь
   // логотип з'явився у в'юпорті (нижній край якоря сягнув нижнього краю екрана),
   // фініш — на фіксованому прогресі композиції. minSegment страхує від
-  // вироджених сегментів на дуже низьких в'юпортах.
+  // вироджених сегментів на дуже низьких в'юпортах. bottomMargin — мінімальний
+  // відступ нижнього краю логотипа від низу в'юпорта (частка від висоти).
   const ORNAMENT_FLIGHT_CONFIG = Object.freeze({
     end: 0.65,
     minSegment: 0.05,
+    bottomMargin: 0.05,
   });
   const ornamentFlight = document.querySelector("[data-ornament-flight]");
   const ornamentLogo = ornamentFlight ? ornamentFlight.querySelector("[data-ornament-logo]") : null;
@@ -133,10 +135,20 @@
     const flight = clamp((progress - segmentStart) / (ORNAMENT_FLIGHT_CONFIG.end - segmentStart));
     const eased = flight * flight * (3 - 2 * flight); // smoothstep — плавні старт і фініш
 
+    // Безпечна зона: нижній край логотипа — точна лінійна інтерполяція нижніх
+    // країв якорів, тому досить клампити сам прогрес польоту. Рух просто
+    // призупиняється на тій самій траєкторії, доки циферблат не увійде в зону
+    // 5% відступу від низу в'юпорта, — потім логотип сідає на нього. Де політ
+    // і так не перетинає лінію, кламп не діє.
+    const flightBottomDelta = endRect.bottom - startRect.bottom;
+    const safeFlight = flightBottomDelta > 0
+      ? clamp(Math.min(eased, (viewportHeight * (1 - ORNAMENT_FLIGHT_CONFIG.bottomMargin) - startRect.bottom) / flightBottomDelta))
+      : eased;
+
     ornamentLogo.style.setProperty("--ornament-flight-dx", `${((endRect.left + endRect.width / 2) - (startRect.left + startRect.width / 2)).toFixed(2)}px`);
     ornamentLogo.style.setProperty("--ornament-flight-dy", `${((endRect.top + endRect.height / 2) - (startRect.top + startRect.height / 2)).toFixed(2)}px`);
     ornamentLogo.style.setProperty("--ornament-flight-scale", (endRect.width / startRect.width).toFixed(4));
-    ornamentLogo.style.setProperty("--ornament-flight", eased.toFixed(4));
+    ornamentLogo.style.setProperty("--ornament-flight", safeFlight.toFixed(4));
   };
 
   const setItemProgress = (item, progress, itemRect) => {
