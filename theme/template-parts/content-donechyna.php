@@ -8,7 +8,8 @@ if (!defined("ABSPATH")) {
 <div class="doneck-category-page">
   <header class="doneck-header" id="siteHeader">
     <video class="doneck-hero__video" autoplay muted loop playsinline preload="metadata" poster="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/header-video-placeholder-horizontal.webp" aria-hidden="true">
-        <source src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/videos/doneck-hero.mp4" type="video/mp4" />
+        <source src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/videos/doneck-hero.mp4" type='video/mp4; codecs="hvc1"' />
+        <source src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/videos/doneck-hero-h264.mp4" type='video/mp4; codecs="avc1.640028"' />
         <!--<source src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/videos/header-vertical.mp4" type="video/mp4" />-->
     </video>
     <div class="doneck-hero__shade" aria-hidden="true"></div>
@@ -45,9 +46,8 @@ if (!defined("ABSPATH")) {
                       </div>
                   </div>
                   <div class="doneck-ornament__composition-right reveal reveal--right" data-delay="160">
-                      <p>Стела «Донецька область» стоїть на в'їзді в Донецький регіон. Для тисяч людей вона була першим знаком: дім уже близько.
-                      </p>
-                      <p>Її орнамент ми перенесли на циферблат. Ті самі лінії, що зустрічали вас на дорозі, тепер щодня перед очима, як нагадування: «Дім —  завжди поруч»</p>
+                      <p>Стела «Донецька область» стоїть на в'їзді в Донецький регіон. Для тисяч людей вона була першим знаком: дім уже близько.</p>
+                      <p>Її орнамент ми перенесли на циферблат. Ті самі лінії, що зустрічали вас на дорозі, тепер щодня перед очима, як нагадування: «Дім — завжди поруч»</p>
                   </div>
 
               </div>
@@ -73,7 +73,7 @@ if (!defined("ABSPATH")) {
             <p>З пам'яттю так само. Роки не стирають пам’ять про дім. Дорогу на схід. Степ до самого обрію. Терикони. Двір, де на тебе чекали.</p>
           </div>
           <div class="doneck-time__facts reveal reveal--right" data-delay="240">
-              <figure class="doneck-time__icon-logo doneck-mosaic" data-mosaic data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
+              <figure class="doneck-time__icon-logo doneck-mosaic" data-mosaic data-mosaic-reversible data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
                 <noscript>
                   <img class="doneck-mosaic__fallback" src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
                 </noscript>
@@ -81,7 +81,7 @@ if (!defined("ABSPATH")) {
             <figure class="doneck-time__fact">
               <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-time.webp" alt="" width="280" height="490" loading="lazy" />
               <figcaption>
-                Амбасадоркою проєкту стала <strong>Валерія «Нава» Суботіна</strong> — українська журналістка, письменниця та ветеранка родом із Донеччини. Вона захищала Маріуполь під час російської облоги, була в пресслужбі «Азову» на «Азовсталі» та провела майже рік у російському полоні.
+                Амбасадоркою проєкту стала <strong>Валерія «Нава» Суботіна </strong> — українська журналістка, письменниця та ветеранка родом із Донеччини. Вона захищала Маріуполь під час російської облоги, була в пресслужбі «Азову» на «Азовсталі» та провела майже рік у російському полоні.
               </figcaption>
             </figure>
           </div>
@@ -107,7 +107,7 @@ if (!defined("ABSPATH")) {
                   <p class="reveal reveal--soft" data-delay="150">Кожен годинник — це частинка дому, яку можна взяти із собою.</p>
               </div>
               <div class="doneck-heritage__composition-item item-3">
-                  <figure class="doneck-heritage__ornament doneck-mosaic" data-mosaic data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
+                  <figure class="doneck-heritage__ornament doneck-mosaic" data-mosaic data-mosaic-reversible data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
                     <noscript>
                       <img class="doneck-mosaic__fallback" src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
                     </noscript>
@@ -124,7 +124,7 @@ if (!defined("ABSPATH")) {
         <div class="doneck-sub-container doneck-heritage__inner">
           <div class="doneck-heritage__composition">
               <div class="doneck-heritage__composition-item item-3">
-                  <figure class="doneck-heritage__ornament doneck-mosaic" data-mosaic data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
+                  <figure class="doneck-heritage__ornament doneck-mosaic" data-mosaic data-mosaic-reversible data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
                     <noscript>
                       <img class="doneck-mosaic__fallback" src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
                     </noscript>
@@ -135,7 +135,7 @@ if (!defined("ABSPATH")) {
               <div class="doneck-heritage__composition-item item-2">
                   <p class="reveal reveal--soft"><strong>Лімітована колекція. <br/>
                   300 годинників. </strong></p>
-                  <p class="reveal reveal--soft" data-delay="150">Він нагадує: дім завжди поруч.Донецьк — це Україна.</p>
+                  <p class="reveal reveal--soft" data-delay="150">Він нагадує: дім завжди поруч. Донецьк — це Україна.</p>
               </div>
               <div class="doneck-heritage__composition-item item-1">
                   <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-valeria-2.webp" alt="Збережена спадщина — Донеччина" loading="lazy" />
@@ -172,7 +172,8 @@ if (!defined("ABSPATH")) {
         <div class="doneck-sub-container doneck-video-section__inner">
           <div class="doneck-video-player doneck-video-player--element reveal" data-video-player>
             <video class="doneck-video-player__media" preload="metadata" playsinline poster="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-predmet-placeholder.webp">
-                <source src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/videos/doneck-predmet.mp4" type="video/mp4" />
+                <source src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/videos/doneck-predmet.mp4" type='video/mp4; codecs="hvc1"' />
+                <source src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/videos/doneck-predmet-h264.mp4" type='video/mp4; codecs="avc1.640028"' />
             </video>
             <button class="doneck-video-player__button" type="button" aria-label="Відтворити відео про елементи годинника" aria-pressed="false">
               <span class="doneck-video-player__label"> Кожен Елемент Важливий </span>
@@ -214,8 +215,10 @@ if (!defined("ABSPATH")) {
 
 
         </div>
-        <!-- Декоративний орнамент у правому нижньому куті секції -->
-        <figure class="doneck-details__ornament doneck-mosaic" data-mosaic data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
+        <!-- Декоративний орнамент у правому нижньому куті секції:
+             оборотна мозаїка — розбирається при виході з екрана
+             і збирається знову при поверненні -->
+        <figure class="doneck-details__ornament doneck-mosaic" data-mosaic data-mosaic-reversible data-mosaic-vector="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" aria-hidden="true">
           <noscript>
             <img class="doneck-mosaic__fallback" src="<?php echo esc_url( get_stylesheet_directory_uri() ); ?>/assets/donechyna/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
           </noscript>
@@ -234,7 +237,7 @@ if (!defined("ABSPATH")) {
           </header>
           <figure class="doneck-esthetics__scene doneck-esthetics__scene--fire" data-scroll-item>
             <img class="doneck-esthetics__background" src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-footer-bg.webp" alt="Час гартує пам'ят. Час гартує пам'ять" width="2816" height="1536" loading="lazy" />
-            <div class="doneck-esthetics__watch" >
+            <div class="doneck-esthetics__watch">
                 <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/donechyna/images/doneck-heritage-footer.webp" alt="Збережена спадщина" width="552" height="914" loading="lazy" />
                 <a class="doneck-buy-btn" href="/watches/kd-135-524-donechchyna-zberezhena-spadshhyna/">купити</a>
             </div>

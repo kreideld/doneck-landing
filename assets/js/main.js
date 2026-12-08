@@ -688,7 +688,8 @@
   // Радіальна хвиля від центру зірки до країв + мікро-scale, без зміщень.
   // Старт — коли локальна композиція з орнаментом (колонка фактів у «Час
   // гартує пам'ять», третій блок композиції в heritage) потрапляє у зону
-  // огляду; один раз.
+  // огляду; один раз. Оборотні секції (data-mosaic-reversible) додатково
+  // розбираються дзеркальною хвилею при виході з зони огляду.
   // За prefers-reduced-motion або без IntersectionObserver — статичний
   // орнамент; за будь-якого збою — SVG звичайним <img>.
   // =====================================================================
@@ -697,6 +698,9 @@
   // Секції, які вже запустили збірку: фігури, що добудувалися пізніше,
   // мають зібратися одразу, а не зависнути невидимими назавжди.
   const mosaicTriggered = new WeakSet();
+  // Секції з оборотною мозаїкою (data-mosaic-reversible): розбираються при
+  // виході з зони огляду і збираються знову при поверненні.
+  const mosaicReversible = new WeakSet();
 
   // Запасний порядок, якщо getBBox недоступний: рівномірно випадкові затримки
   const fallbackDelays = (count) =>
@@ -729,9 +733,13 @@
     } catch (error) {
       delays = fallbackDelays(cubes.length);
     }
+    // Дзеркальні затримки зворотної хвилі: крайні елементи зникають першими,
+    // розбирання схлопується до центру (для data-mosaic-reversible).
+    const maxDelay = Math.max(...delays);
     cubes.forEach((cube, index) => {
       cube.classList.add("doneck-mosaic__cube");
       cube.style.setProperty("--d", `${delays[index]}ms`);
+      cube.style.setProperty("--d-out", `${maxDelay - delays[index]}ms`);
     });
   };
 
@@ -799,11 +807,21 @@
     ? new IntersectionObserver(
         (entries, observer) => {
           entries.forEach((entry) => {
+            const figures = mosaicSections.get(entry.target);
+            if (!figures) return;
+            // Оборотна секція: тримаємо спостереження назавжди і тоглимо
+            // збірку за тією ж межею видимості, що і в reveal.
+            if (mosaicReversible.has(entry.target)) {
+              const visible = entry.isIntersecting && entry.intersectionRatio >= 0.08;
+              figures.forEach((figure) => figure.classList.toggle("is-assembled", visible));
+              if (visible) mosaicTriggered.add(entry.target);
+              else mosaicTriggered.delete(entry.target);
+              return;
+            }
             if (!entry.isIntersecting) return;
             observer.unobserve(entry.target);
             mosaicTriggered.add(entry.target);
-            const figures = mosaicSections.get(entry.target);
-            if (figures) figures.forEach((figure) => figure.classList.add("is-assembled"));
+            figures.forEach((figure) => figure.classList.add("is-assembled"));
           });
         },
         { threshold: 0.08, rootMargin: "0px 0px -6% 0px" },
@@ -823,6 +841,7 @@
     buildVectorMosaicFromFile(figure, url)
       .then(() => {
         const target = mosaicTarget(figure);
+        if (figure.hasAttribute("data-mosaic-reversible")) mosaicReversible.add(target);
         const figures = mosaicSections.get(target) || [];
         if (figures.length === 0) {
           mosaicSections.set(target, figures);

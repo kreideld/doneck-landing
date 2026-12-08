@@ -399,10 +399,13 @@
   filter: drop-shadow(0 1px 1.2px rgba(0, 0, 0, 0.22));
 }
 
+/* Розібраний стан ховає елементи за дзеркальними затримками --d-out (від
+   країв до центру, data-mosaic-reversible). Transition-властивості беруться
+   з цільового стану, тому зібраний стан перевизначає delay на прямі --d. */
 .doneck-mosaic__cube {
   opacity: 0;
   transition: opacity var(--doneck-mosaic-fade) var(--doneck-mosaic-ease);
-  transition-delay: var(--d, 0ms);
+  transition-delay: var(--d-out, var(--d, 0ms));
 }
 
 /* Мікро-scale лише там, де є transform-box: fill-box (масштаб навколо власного
@@ -415,16 +418,18 @@
     transition:
       opacity var(--doneck-mosaic-fade) var(--doneck-mosaic-ease),
       transform var(--doneck-mosaic-fade) var(--doneck-mosaic-ease);
-    transition-delay: var(--d, 0ms);
+    transition-delay: var(--d-out, var(--d, 0ms));
   }
 
   .doneck-mosaic.is-assembled .doneck-mosaic__cube {
     transform: scale(1);
+    transition-delay: var(--d, 0ms);
   }
 }
 
 .doneck-mosaic.is-assembled .doneck-mosaic__cube {
   opacity: 1;
+  transition-delay: var(--d, 0ms);
 }
 
 /* Статичний режим (reduced-motion або старі браузери): усе одразу видимо */

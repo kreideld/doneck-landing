@@ -188,6 +188,12 @@ Do not rename these hooks without updating and testing both HTML and JS:
   assembles its paths radially.
 - `data-mosaic-vector` — path to the offline-traced ornament SVG
   (`doneck-vyshyvanka.svg`).
+- `data-mosaic-reversible` — optional opt-in: the mosaic disassembles when
+  its observed container leaves the viewport (mirrored `--d-out` delays,
+  edges dissolve first, collapsing toward the center) and reassembles on
+  re-entry. Without the attribute the assembly stays fire-once. All four
+  mosaic instances on this page carry it (`#time`, both heritage scenes,
+  `#details`).
 - `is-assembled` — mosaic assembly trigger, observed on the local composition
   container (`.doneck-time__facts`, a heritage
   `.doneck-heritage__composition-item`, or `.doneck-details__ornament`),
@@ -314,6 +320,12 @@ disable the mobile motion entirely unless reduced motion is requested.
 - Keep behavior attached through IDs and data attributes that can be emitted by
   PHP templates.
 - Avoid coupling one section’s layout to another section’s DOM structure.
+- Keep `index.html` and `theme/template-parts/content-donechyna.php` in sync:
+  every markup or copy change is mirrored in both files. The comparison covers
+  everything except `<head>` (owned by the WordPress theme) and the
+  `#wp-footer-do-not-copy-me-in-wp-template` placeholder footer, which exists
+  only in `index.html` and must never be copied into the WP template.
+  Whitespace-only formatting differences between the two files are acceptable.
 - Theme templates reference theme copies of the static assets (for the
   Donechyna page: `<theme>/assets/donechyna/images/…`). The repo tracks
   `theme/functions.php`, `theme/template-parts/`, and the

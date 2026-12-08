@@ -26,8 +26,10 @@ export: one design block equals one semantic, self-contained section.
   onto the watch dial on a scroll-linked, reversible, transform-only segment;
   anchors are re-measured every frame, so alignment holds at every width.
 - **Animated vyshyvanka mosaic** — the SVG is fetched, sanitized, and
-  assembled path-by-path in a radial wave; four instances on the page, with a
-  static `<noscript>`/fallback image whenever JavaScript is off or fails.
+  assembled path-by-path in a radial wave; all four instances are reversible,
+  dissolving edge-first (collapsing toward the center) when their composition
+  leaves the viewport and reassembling on re-entry, with a static
+  `<noscript>`/fallback image whenever JavaScript is off or fails.
 - **Reveal-on-scroll** — IntersectionObserver (`threshold 0.08`, bottom root
   margin `-6%`) with `--right`, `--left`, and `--soft` variants and
   per-element delays; on mobile content starts partially visible, so text can
@@ -103,6 +105,11 @@ encoder sources stay untouched in `assets/videos.original/`.
 
 - One design block equals one semantic, self-contained section/template part;
   content stays in HTML so it can become Gutenberg/ACF fields.
+- `index.html` and `theme/template-parts/content-donechyna.php` must stay in
+  sync: every markup or copy change is mirrored in both. Everything is
+  compared except `<head>` (owned by the WordPress theme) and the
+  `#wp-footer-do-not-copy-me-in-wp-template` placeholder footer, which exists
+  only in `index.html` and must never be copied into the WP template.
 - The repo tracks `theme/functions.php`, `theme/template-parts/`, and the
   `theme/taxonomy-product_cat-*.php` files.
 - Deployment must copy every new asset from `assets/images/` into the theme's
