@@ -103,9 +103,10 @@
 
     if (section.classList.contains("doneck-palm")) {
       const copyProgress = clamp((progress - 0.18) / 0.34);
-      const imageProgress = Math.pow(progress, 1.5);
-      const imageStartY = 54 * 1.5;
-      const imageEndY = 184 * 1.5;
+      // Пік підйому — ~⅔ сцени: годинник доїжджає до фіналу на прогресі 0.65–0.7 і далі стоїть
+      const imageProgress = Math.pow(clamp(progress / 0.675), 1.5);
+      const imageStartY = 74 * 2;
+      const imageEndY = 20 * 2;
 
       section.style.setProperty("--scene-x", `${(1 - copyProgress) * (compactMotion ? 34 : 170)}px`);
       section.style.setProperty("--scene-mask", `${remaining * (compactMotion ? 14 : 25)}%`);

@@ -461,7 +461,8 @@
     border: 2px solid var(--doneck-white);
     border-radius: var(--doneck-radius);
     background: var(--doneck-black);
-    margin-bottom: clamp(3rem, 6vw, 7rem);
+    /*margin-bottom: clamp(3rem, 6vw, 7rem);*/
+    margin: 40px auto;
     box-shadow: rgba(0, 0, 0, 0.65) 0px 5px 15px;
   }
 
@@ -567,8 +568,8 @@
 
 /* Пальма Мерцалова */
 .doneck-palm {
-  /* min-height: clamp(680px, 64vw, 920px); */
-  padding-block: var(--doneck-section-space);
+   min-height: clamp(450px, 30vw, 500px);
+  padding-block: calc( var(--doneck-section-space) * 1.2);
   /* border-bottom: var(--doneck-section-border-width) solid var(--doneck-section-border-color); */
 
   .doneck-palm__composition {
@@ -1556,6 +1557,7 @@
     }
   }
 
+
   /* Колонкове компонування секції «Час гартує пам'ять» — тільки на мобільних;
      планшет 768–1024px тримає десктопний ряд 60/40 */
   .doneck-time {
@@ -1652,6 +1654,10 @@
     .doneck-video-section__quote {
       font-size: 1rem;
     }
+
+    .doneck-video-player{
+        margin: 0 auto;
+    }
   }
 
   .doneck-palm {
@@ -1674,9 +1680,9 @@
       order: 2;
       width: min(60vw, 320px);
       margin-top: 2rem;
-      clip-path: inset(0 0 0 var(--scene-mask, 14%));
+      clip-path: none;
       transform: translateY(var(--scene-palm-image-y, 0));
-      will-change: clip-path, transform;
+      will-change: transform;
     }
   }
 
