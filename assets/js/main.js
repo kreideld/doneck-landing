@@ -32,6 +32,27 @@
   const scrollItems = [...document.querySelectorAll("[data-scroll-item]")];
   let frameRequested = false;
 
+  // Кеш розміру в'юпорта: innerWidth/innerHeight читаємо лише на resize,
+  // а не на кожному scroll-кадрі.
+  let viewportWidth = window.innerWidth;
+  let viewportHeight = window.innerHeight;
+  let viewportDirty = false;
+
+  // Кеш останніх записаних значень стилів: setProperty виконується лише коли
+  // рядок значення змінився, тому насичені сцени (поза екраном, progress 0
+  // або 1) перестають інвалідовувати стилі на кожному кадрі.
+  const writtenStyleVars = new WeakMap();
+  const setStyleVar = (element, name, value) => {
+    let cache = writtenStyleVars.get(element);
+    if (!cache) {
+      cache = new Map();
+      writtenStyleVars.set(element, cache);
+    }
+    if (cache.get(name) === value) return;
+    cache.set(name, value);
+    element.style.setProperty(name, value);
+  };
+
   // Політ логотипа-орнамента (секція «Орнамент як дороговказ»): старт сегмента
   // обчислюється щокадру з живих rect — політ починається лише коли весь
   // логотип з'явився у в'юпорті (нижній край якоря сягнув нижнього краю екрана),
@@ -56,25 +77,28 @@
 
   const clamp = (value, min = 0, max = 1) => Math.min(Math.max(value, min), max);
 
+  // Крок 0.02 для filter-змінних: зміна фільтра пере-растеризує зображення,
+  // а 2% яскравості/насиченості непомітні оку — repaint відбувається лише
+  // при переході між градаціями, тож під час повільного скролу їх у рази менше.
+  const quantize = (value) => (Math.round(value * 50) / 50).toFixed(3);
+
   const isCarouselSwipeEnabled = () => ENABLE_CAROUSEL_SWIPE_ON_ALL_SCREENS || window.innerWidth <= tabletWidth;
 
   const setSceneProgress = (section, progress) => {
     const remaining = 1 - progress;
-    const compactMotion = window.innerWidth <= mobileWidth;
-
-    section.style.setProperty("--scroll-progress", progress.toFixed(4));
+    const compactMotion = viewportWidth <= mobileWidth;
 
     if (section.classList.contains("doneck-artefact")) {
       if (reducedMotion) {
-        section.style.setProperty("--scene-brightness", "0.5");
-        section.style.setProperty("--scene-y", "0px");
-        section.style.setProperty("--scene-y-small", "0px");
+        setStyleVar(section, "--scene-brightness", "0.5");
+        setStyleVar(section, "--scene-y", "0px");
+        setStyleVar(section, "--scene-y-small", "0px");
         return;
       }
 
-      section.style.setProperty("--scene-brightness", (1 - progress * (compactMotion ? 0.72 : 0.92)).toFixed(3));
-      section.style.setProperty("--scene-y", `${remaining * (compactMotion ? 300 : 280) - progress * (compactMotion ? 200 : 330)}px`);
-      section.style.setProperty("--scene-y-small", `${remaining * (compactMotion ? 54 : 132) - progress * (compactMotion ? 184 : 200)}px`);
+      setStyleVar(section, "--scene-brightness", (1 - progress * (compactMotion ? 0.72 : 0.92)).toFixed(3));
+      setStyleVar(section, "--scene-y", `${remaining * (compactMotion ? 300 : 280) - progress * (compactMotion ? 200 : 330)}px`);
+      setStyleVar(section, "--scene-y-small", `${remaining * (compactMotion ? 54 : 132) - progress * (compactMotion ? 184 : 200)}px`);
     }
 
     if (section.classList.contains("doneck-point")) {
@@ -82,24 +106,23 @@
       const rightProgress = clamp((progress - 0.18) / 0.34);
       const rightProgressSlow = clamp((progress - 0.28) / 0.54);
       const leftProgress = clamp((progress - 0.48) / 0.32);
-      const pointIsMobile = window.innerWidth <= mobileWidth;
-      const pointIsTablet = !pointIsMobile && window.innerWidth <= tabletWidth;
+      const pointIsMobile = viewportWidth <= mobileWidth;
+      const pointIsTablet = !pointIsMobile && viewportWidth <= tabletWidth;
       const sinkDistance = pointIsMobile ? 145 : pointIsTablet ? 180 : 270;
       const opacityLoss = pointIsMobile ? 0.38 : pointIsTablet ? 0.5 : 0.62;
       const storyDistance = pointIsMobile ? 44 : pointIsTablet ? 72 : 150;
 
-      section.style.setProperty("--scene-sink-y", `${shipProgress * sinkDistance}px`);
-      section.style.setProperty("--scene-opacity", (1 - shipProgress * opacityLoss).toFixed(3));
-      section.style.setProperty("--scene-x", `${(1 - rightProgress) * storyDistance}px`);
-      section.style.setProperty("--scene-x-slow", `${(1 - rightProgressSlow) * storyDistance}px`);
-      section.style.setProperty("--scene-x-negative", `${(1 - leftProgress) * -storyDistance}px`);
+      setStyleVar(section, "--scene-sink-y", `${shipProgress * sinkDistance}px`);
+      setStyleVar(section, "--scene-opacity", (1 - shipProgress * opacityLoss).toFixed(3));
+      setStyleVar(section, "--scene-x", `${(1 - rightProgress) * storyDistance}px`);
+      setStyleVar(section, "--scene-x-slow", `${(1 - rightProgressSlow) * storyDistance}px`);
+      setStyleVar(section, "--scene-x-negative", `${(1 - leftProgress) * -storyDistance}px`);
     }
 
-    if (section.classList.contains("doneck-heritage")) {
-      const copyProgress = clamp((progress - 0.18) / 0.34);
-      section.style.setProperty("--scene-x-negative", `${(1 - copyProgress) * (compactMotion ? -34 : -170)}px`);
-      section.style.setProperty("--scene-mask", `${remaining * (compactMotion ? 44 : 54)}%`);
-    }
+    // Гілку doneck-heritage видалено: вона писала --scene-x-negative та
+    // --scene-mask на обидві heritage-секції щокадру, але в розмітці не
+    // залишилось елементів-споживачів (стара структура __copy/__visual
+    // поступилася композиції __composition-item із reveal-появою).
 
     if (section.classList.contains("doneck-palm")) {
       const copyProgress = clamp((progress - 0.18) / 0.34);
@@ -108,37 +131,35 @@
       const imageStartY = 74 * 2;
       const imageEndY = 20 * 2;
 
-      section.style.setProperty("--scene-x", `${(1 - copyProgress) * (compactMotion ? 34 : 170)}px`);
-      section.style.setProperty("--scene-mask", `${remaining * (compactMotion ? 14 : 25)}%`);
-      section.style.setProperty("--scene-palm-image-y", reducedMotion || !compactMotion ? "0px" : `${(1 - imageProgress) * imageStartY - imageProgress * imageEndY}px`);
+      setStyleVar(section, "--scene-x", `${(1 - copyProgress) * (compactMotion ? 34 : 170)}px`);
+      // Маска живе лише в clip-path візуала на десктопі та планшеті: на
+      // мобільних clip-path знято, тож запис змінної даремно інвалідовував
+      // би стилі секції щокадру.
+      if (!compactMotion) setStyleVar(section, "--scene-mask", `${remaining * 25}%`);
+      setStyleVar(section, "--scene-palm-image-y", reducedMotion || !compactMotion ? "0px" : `${(1 - imageProgress) * imageStartY - imageProgress * imageEndY}px`);
     }
 
     if (section.classList.contains("doneck-footer")) {
-      section.style.setProperty("--scene-scale", (1 + remaining * (compactMotion ? 0.45 : 0.82)).toFixed(3));
+      setStyleVar(section, "--scene-scale", (1 + remaining * (compactMotion ? 0.45 : 0.82)).toFixed(3));
     }
   };
 
   // Позиція й масштаб польоту міряються з живих якорів кожен кадр, тому логотип
   // точно збігається зі зіркою стели та орнаментом циферблата на будь-якій
   // ширині; реверсивність — наслідок scroll-linked формули (без одноразових станів).
-  const updateOrnamentFlight = (progress, compRect) => {
-    if (!ornamentLogo || !ornamentStartAnchor || !ornamentEndAnchor || !compRect) return;
+  const updateOrnamentFlight = (progress, compRect, flightReads) => {
+    if (!ornamentLogo || !ornamentStartAnchor || !ornamentEndAnchor || !compRect || !flightReads) return;
 
-    if (reducedMotion) {
-      // Домовленість: без анімації логотип залишається на стелі (статичний дизайн)
-      ornamentLogo.style.setProperty("--ornament-flight", "0");
-      ornamentLogo.style.setProperty("--ornament-fade", "0");
-      return;
-    }
-
-    const startRect = ornamentStartAnchor.getBoundingClientRect();
-    const endRect = ornamentEndAnchor.getBoundingClientRect();
-    const logoWidth = ornamentLogo.offsetWidth;
-    if (!startRect.width || !endRect.width || !logoWidth) return;
+    // Живі rect якорів читаються у фазі читань кадру (updateScrollState) —
+    // лише доки композиція перетинає в'юпорт; за її межами всі значення
+    // польоту константні й утримуються кешем записів. Reduced motion сюди
+    // не потрапляє взагалі: статичний стан логотипа на стелі тримають
+    // дефолти CSS (transform: none) і відсутність записів змінних.
+    const { startRect, endRect } = flightReads;
+    if (!startRect || !endRect || !startRect.width || !endRect.width) return;
 
     // Порог «логотип повністю у в'юпорті» у одиницях прогресу композиції
     // (та сама формула (vh − top)/(vh + h·0.55), що й у data-scroll-item).
-    const viewportHeight = window.innerHeight;
     const startFull = (startRect.bottom - compRect.top) / (viewportHeight + compRect.height * 0.55);
     const segmentStart = Math.min(startFull, ORNAMENT_FLIGHT_CONFIG.end - ORNAMENT_FLIGHT_CONFIG.minSegment);
     const flight = clamp((progress - segmentStart) / (ORNAMENT_FLIGHT_CONFIG.end - segmentStart));
@@ -163,28 +184,39 @@
     // Якщо вікно стискається (дуже широкий/низький в'юпорт), знаменник з
     // підлогою 0.01 все одно завершує розчинення на fadeEnd.
     const fadeTravelPerProgress = viewportHeight + compRect.height * 0.55;
-    const fadeTriggerTop = ornamentWatchImage ? ornamentWatchImage.getBoundingClientRect().top : endRect.top;
+    const fadeTriggerTop = flightReads.watchTop !== null ? flightReads.watchTop : endRect.top;
     const fadeSafeProgress = progress + (endRect.bottom - viewportHeight * (1 - ORNAMENT_FLIGHT_CONFIG.bottomMargin)) / fadeTravelPerProgress;
     const fadeStartProgress = Math.max(progress + (fadeTriggerTop - viewportHeight * ORNAMENT_FLIGHT_CONFIG.fadeStartViewport) / fadeTravelPerProgress, ORNAMENT_FLIGHT_CONFIG.end, fadeSafeProgress);
     const fadeLinear = clamp((progress - fadeStartProgress) / Math.max(ORNAMENT_FLIGHT_CONFIG.fadeEnd - fadeStartProgress, 0.01));
     const fade = fadeLinear * fadeLinear * (3 - 2 * fadeLinear);
 
-    ornamentLogo.style.setProperty("--ornament-flight-dx", `${(endRect.left + endRect.width / 2 - (startRect.left + startRect.width / 2)).toFixed(2)}px`);
-    ornamentLogo.style.setProperty("--ornament-flight-dy", `${(endRect.top + endRect.height / 2 - (startRect.top + startRect.height / 2)).toFixed(2)}px`);
-    ornamentLogo.style.setProperty("--ornament-flight-scale", (endRect.width / startRect.width).toFixed(4));
-    ornamentLogo.style.setProperty("--ornament-flight", safeFlight.toFixed(4));
-    ornamentLogo.style.setProperty("--ornament-fade", fade.toFixed(4));
+    setStyleVar(ornamentLogo, "--ornament-flight-dx", `${(endRect.left + endRect.width / 2 - (startRect.left + startRect.width / 2)).toFixed(2)}px`);
+    setStyleVar(ornamentLogo, "--ornament-flight-dy", `${(endRect.top + endRect.height / 2 - (startRect.top + startRect.height / 2)).toFixed(2)}px`);
+    setStyleVar(ornamentLogo, "--ornament-flight-scale", (endRect.width / startRect.width).toFixed(4));
+    setStyleVar(ornamentLogo, "--ornament-flight", safeFlight.toFixed(4));
+    setStyleVar(ornamentLogo, "--ornament-fade", fade.toFixed(4));
   };
 
-  const setItemProgress = (item, progress, itemRect) => {
+  const setItemProgress = (item, progress, itemRect, flightReads) => {
     if (item.hasAttribute("data-ornament-flight")) {
-      item.style.setProperty("--item-progress", progress.toFixed(4));
-      updateOrnamentFlight(progress, itemRect);
+      // flightReads є лише доки композиція перетинає в'юпорт: за її межами
+      // (progress 0 або 1) усі значення польоту константні, і кеш записів
+      // утримує останній стан без повторних читань layout.
+      if (flightReads) {
+        updateOrnamentFlight(progress, itemRect, flightReads);
+      } else if (!reducedMotion) {
+        // Стрибок через межу за один кадр (PageDown, скролбар, перехід за
+        // якорем) лишив би логотип завислим посеред польоту над годинником —
+        // фіксуємо граничні стани: 0 — логотип на стелі (статичний дизайн),
+        // 1 — розчинений на циферблаті (fadeEnd < 1 композиції).
+        setStyleVar(ornamentLogo, "--ornament-flight", progress <= 0 ? "0" : "1");
+        setStyleVar(ornamentLogo, "--ornament-fade", progress <= 0 ? "0" : "1");
+      }
       return;
     }
 
     const remaining = 1 - progress;
-    const compactMotion = window.innerWidth <= mobileWidth;
+    const compactMotion = viewportWidth <= mobileWidth;
     const watchStart = compactMotion ? 1 : 132;
     const watchEnd = compactMotion ? 100 : 248;
     const watchY = remaining * watchStart - progress * watchEnd;
@@ -194,16 +226,15 @@
     // Фон розчиняється у чорному: з 45% прогресу, темний (0.25) на 70%, до 0.15 на 100%.
     const backgroundOpacity = progress <= 0.45 ? 1 : progress <= 0.7 ? 1 - ((progress - 0.45) / 0.25) * 0.75 : 0.25 - ((progress - 0.7) / 0.3) * 0.1;
 
-    item.style.setProperty("--item-progress", progress.toFixed(4));
-    item.style.setProperty("--scene-brightness", (0.6 + progress * 0.6).toFixed(3));
-    item.style.setProperty("--scene-saturation", (0.6 + progress * 0.4).toFixed(3));
-    item.style.setProperty("--scene-background-opacity", backgroundOpacity.toFixed(3));
-    item.style.setProperty("--scene-watch-brightness", (0.6 + watchColorT * 0.6).toFixed(3));
-    item.style.setProperty("--scene-watch-saturation", (0.6 + watchColorT * 0.4).toFixed(3));
-    item.style.setProperty("--scene-watch-y", `${watchY.toFixed(3)}px`);
-    item.style.setProperty("--scene-background-y", `${backgroundY.toFixed(3)}px`);
-    item.style.setProperty("--scene-background-scale", (0.985 + progress * 0.015).toFixed(3));
-    item.style.setProperty("--scene-watch-scale", (0.9 + progress * 0.3).toFixed(3));
+    setStyleVar(item, "--scene-brightness", quantize(0.6 + progress * 0.6));
+    setStyleVar(item, "--scene-saturation", quantize(0.6 + progress * 0.4));
+    setStyleVar(item, "--scene-background-opacity", backgroundOpacity.toFixed(3));
+    setStyleVar(item, "--scene-watch-brightness", quantize(0.6 + watchColorT * 0.6));
+    setStyleVar(item, "--scene-watch-saturation", quantize(0.6 + watchColorT * 0.4));
+    setStyleVar(item, "--scene-watch-y", `${watchY.toFixed(3)}px`);
+    setStyleVar(item, "--scene-background-y", `${backgroundY.toFixed(3)}px`);
+    setStyleVar(item, "--scene-background-scale", (0.985 + progress * 0.015).toFixed(3));
+    setStyleVar(item, "--scene-watch-scale", (0.9 + progress * 0.3).toFixed(3));
   };
 
   const updateScrollState = () => {
@@ -213,23 +244,61 @@
       siteHeader.classList.toggle("is-scrolled", window.scrollY > 8);
     }
 
-    if (reducedMotion) {
-      scrollScenes.forEach((section) => setSceneProgress(section, 1));
-      scrollItems.forEach((item) => setItemProgress(item, 1));
-      return;
+    // Reduced motion: на scroll-кадрі роботи немає — фінальні значення
+    // тримає кеш записів; resize нижче обробляється до цього виходу.
+    if (reducedMotion && !viewportDirty) return;
+
+    if (viewportDirty) {
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+      viewportDirty = false;
+      // Висоти шапки й hero синхронізуються з новою висотою в'юпорта
+      // (поворот пристрою, зміна розміру вікна).
+      if (siteHeader) siteHeader.style.setProperty("height", `${viewportHeight}px`);
+      if (hero) hero.style.setProperty("height", `${viewportHeight}px`);
+      if (heroMessage) heroMessage.style.setProperty("height", `${viewportHeight - 32}px`);
+      // Статичні значення сцен залежать від ширини в'юпорта (compactMotion):
+      // після resize пере-записуємо їх, інакше сцени залишилися б у стані
+      // попереднього брейкпоінта.
+      if (reducedMotion) {
+        applyStaticSceneState();
+        return;
+      }
     }
 
-    const viewportHeight = window.innerHeight;
-    scrollScenes.forEach((section) => {
-      const rect = section.getBoundingClientRect();
+    // Фаза читань: усі rect збираються до жодного запису стилів — інакше
+    // кожне читання після запису форсує синхронний recalc (layout thrashing).
+    const sceneRects = scrollScenes.map((section) => section.getBoundingClientRect());
+    const itemRects = [];
+    let flightReads = null;
+    scrollItems.forEach((item, index) => {
+      const rect = item.getBoundingClientRect();
+      itemRects.push(rect);
+      if (item.hasAttribute("data-ornament-flight")) {
+        const progress = clamp((viewportHeight - rect.top) / (viewportHeight + rect.height * 0.55));
+        // Читаємо живі якоря лише доки композиція перетинає в'юпорт:
+        // за її межами польот стоїть на константних значеннях.
+        if (progress > 0 && progress < 1) {
+          flightReads = {
+            startRect: ornamentStartAnchor ? ornamentStartAnchor.getBoundingClientRect() : null,
+            endRect: ornamentEndAnchor ? ornamentEndAnchor.getBoundingClientRect() : null,
+            watchTop: ornamentWatchImage ? ornamentWatchImage.getBoundingClientRect().top : null,
+          };
+        }
+      }
+    });
+
+    // Фаза записів.
+    scrollScenes.forEach((section, index) => {
+      const rect = sceneRects[index];
       const progress = clamp((viewportHeight - rect.top) / (viewportHeight + rect.height * 0.72));
       setSceneProgress(section, progress);
     });
 
-    scrollItems.forEach((item) => {
-      const rect = item.getBoundingClientRect();
+    scrollItems.forEach((item, index) => {
+      const rect = itemRects[index];
       const progress = clamp((viewportHeight - rect.top) / (viewportHeight + rect.height * 0.55));
-      setItemProgress(item, progress, rect);
+      setItemProgress(item, progress, rect, flightReads);
     });
   };
 
@@ -240,8 +309,29 @@
   };
 
   window.addEventListener("scroll", requestScrollUpdate, { passive: true });
-  window.addEventListener("resize", requestScrollUpdate);
-  requestScrollUpdate();
+  window.addEventListener("resize", () => {
+    viewportDirty = true;
+    requestScrollUpdate();
+  });
+
+  // Статичний фінальний стан усіх сцен (reduced motion): значення залежать
+  // від ширини в'юпорта, тому викликається і при ініціалізації, і після
+  // resize (зсередини updateScrollState).
+  const applyStaticSceneState = () => {
+    scrollScenes.forEach((section) => setSceneProgress(section, 1));
+    scrollItems.forEach((item) => {
+      const rect = item.getBoundingClientRect();
+      setItemProgress(item, 1, rect, null);
+    });
+  };
+
+  if (reducedMotion) {
+    // Усі сцени одразу у фінальному читабельному стані — один раз, без
+    // роботи на кожному scroll-кадрі.
+    applyStaticSceneState();
+  } else {
+    requestScrollUpdate();
+  }
 
   // const navToggle = document.getElementById("navToggle");
   // const mainNav = document.getElementById("mainNav");
@@ -330,16 +420,49 @@
     heroMessage.style.setProperty("height", `${window.innerHeight - 32}px`);
   }
 
-  const heroVideo = hero?.querySelector(".doneck-hero__video");
+  // Відео — прямий нащадок <header>, а не #hero, тому шукаємо його від
+  // siteHeader: від hero querySelector повертав би null, і вся керуюча
+  // логіка (muted, reduced-motion пауза, пауза поза в'юпортом) не працювала б.
+  // Старт відтворення лишається нативному autoplay, який сам коректно
+  // проходить перемикання джерел hvc1 → H.264; скрипт керує лише паузою.
+  const heroVideo = siteHeader ? siteHeader.querySelector(".doneck-hero__video") : null;
   if (heroVideo) {
     heroVideo.muted = true;
     heroVideo.defaultMuted = true;
     if (reducedMotion) {
       heroVideo.removeAttribute("autoplay");
       heroVideo.pause();
-    } else {
-      const playPromise = heroVideo.play();
-      if (playPromise) playPromise.catch(() => {});
+    } else if ("IntersectionObserver" in window) {
+      // Пауза, коли hero повністю прокручений за екран: декодування відео
+      // не витрачає CPU і батарею, а екранний стан не змінюється — поза
+      // в'юпортом кадри все одно ніхто не бачить. При поверненні
+      // відтворення поновлюється тим самим приглушеним play() з безпечним
+      // catch; canplay повторює запуск, якщо перший play() було перервано
+      // перемиканням джерел на старті.
+      let heroVideoVisible = true;
+      const playHeroVideo = () => {
+        if (!heroVideoVisible || document.hidden) return;
+        const playPromise = heroVideo.play();
+        if (playPromise) playPromise.catch(() => {});
+      };
+      const heroVideoObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            heroVideoVisible = entry.isIntersecting;
+            if (heroVideoVisible) playHeroVideo();
+            else heroVideo.pause();
+          });
+        },
+        { threshold: 0 },
+      );
+      heroVideoObserver.observe(heroVideo);
+      heroVideo.addEventListener("canplay", playHeroVideo);
+      // Прихована вкладка: приглушене декоративне відео продовжувало б
+      // декодуватися даремно — зупиняємо, як і автовідтворення каруселей.
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) heroVideo.pause();
+        else playHeroVideo();
+      });
     }
   }
 
@@ -691,15 +814,61 @@
   // виході з зони огляду і збираються знову при поверненні.
   const mosaicReversible = new WeakSet();
 
-  // Запасний порядок, якщо getBBox недоступний: рівномірно випадкові затримки
-  const fallbackDelays = (count) => Array.from({ length: count }, () => Math.round(Math.random() * (MOSAIC_CONFIG.radialSpan + MOSAIC_CONFIG.radialJitter)));
+  // Кеш за URL: зараз усі чотири фігури використовують той самий SVG, але
+  // data-mosaic-vector — довільний шлях, тож майбутня фігура з іншим
+  // орнаментом отримає власний шаблон, а не чужий за збігом. Fetch,
+  // DOMParser, санітизація та обмір відстаней виконуються один раз на URL,
+  // кожна фігура отримує клон очищеного шаблону з власним випадковим
+  // розкидом хвилі — результат на екрані той самий, а стартова робота
+  // менша. Невдалий fetch не кешується: наступна фігура повторить спробу.
+  const mosaicTemplateCache = new Map();
+  const mosaicMeasuredCache = new Map();
+  const loadMosaicTemplate = (url) => {
+    if (!mosaicTemplateCache.has(url)) {
+      mosaicTemplateCache.set(
+        url,
+        fetch(url)
+          .then((response) => {
+            if (!response.ok) throw new Error("SVG-орнамент не завантажився");
+            return response.text();
+          })
+          .then((text) => {
+            const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+            if (doc.querySelector("parsererror")) throw new Error("SVG-орнамент пошкоджений");
+            const svg = doc.documentElement;
+            if (!svg || svg.nodeName.toLowerCase() !== "svg") throw new Error("Це не SVG-файл");
+            // Санітизація перед вставкою в живий DOM: лишаємо лише контури.
+            // DOMParser не виконує вміст, але після figure.append(svg)
+            // скрипти та inline-обробники оживають — прибираємо їх одразу
+            // разом з іншими активними вузлами (вбудований HTML, зовнішні
+            // зображення, посилання, SMIL-анімації, стилі).
+            svg
+              .querySelectorAll("script, foreignObject, a, use, image, feImage, animate, animateTransform, set, style")
+              .forEach((el) => el.remove());
+            svg.querySelectorAll("*").forEach((el) => {
+              for (const attr of [...el.attributes]) {
+                if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+              }
+            });
+            const cubes = svg.querySelectorAll("path");
+            if (cubes.length === 0) throw new Error("SVG-орнамент без елементів");
+            svg.classList.add("doneck-mosaic__vector");
+            svg.setAttribute("aria-hidden", "true");
+            return svg;
+          })
+          .catch((error) => {
+            mosaicTemplateCache.delete(url);
+            throw error;
+          }),
+      );
+    }
+    return mosaicTemplateCache.get(url);
+  };
 
-  // Векторний варіант: точна геометрія трасується офлайн з 2K-апскейлу
-  // орнаменту (assets/images/doneck-vyshyvanka.svg); скрипт лише завантажує
-  // файл, додає класи і затримки появи. Будь-який збій — статичний SVG
-  // звичайним <img>.
-  const assignVectorDelays = (svg, cubes) => {
-    let delays;
+  // Радіальні відстані кубів від центру зірки. getBBox потребує живого DOM,
+  // тому обмін робиться один раз на першій вставленій фігурі; null означає
+  // запасний випадковий порядок (getBBox недоступний).
+  const measureRadialDistances = (svg, cubes) => {
     try {
       const viewBox = svg.viewBox.baseVal;
       const centerX = viewBox.width / 2;
@@ -712,13 +881,23 @@
         distances.push(dist);
         if (dist > maxDist) maxDist = dist;
       });
-      // Радіальна хвиля від центру зірки до країв + легкий випадковий розкид
-      delays = distances.map((dist) => Math.round((maxDist > 0 ? dist / maxDist : 0) * MOSAIC_CONFIG.radialSpan + Math.random() * MOSAIC_CONFIG.radialJitter));
+      return { distances, maxDist };
     } catch (error) {
-      delays = fallbackDelays(cubes.length);
+      return null;
     }
-    // Дзеркальні затримки зворотної хвилі: крайні елементи зникають першими,
-    // розбирання схлопується до центру (для data-mosaic-reversible).
+  };
+
+  // Затримки радіальної хвилі для однієї фігури: спільна геометрія плюс
+  // власний випадковий розкид (у кожної фігури хвиля злегка відрізняється,
+  // як і досі). Дзеркальні --d-out: крайні елементи зникають першими,
+  // розбирання схлопується до центру (для data-mosaic-reversible).
+  const applyMosaicDelays = (cubes, measured) => {
+    let delays;
+    if (measured) {
+      delays = measured.distances.map((dist) => Math.round((measured.maxDist > 0 ? dist / measured.maxDist : 0) * MOSAIC_CONFIG.radialSpan + Math.random() * MOSAIC_CONFIG.radialJitter));
+    } else {
+      delays = Array.from({ length: cubes.length }, () => Math.round(Math.random() * (MOSAIC_CONFIG.radialSpan + MOSAIC_CONFIG.radialJitter)));
+    }
     const maxDelay = Math.max(...delays);
     cubes.forEach((cube, index) => {
       cube.classList.add("doneck-mosaic__cube");
@@ -727,40 +906,33 @@
     });
   };
 
-  const buildVectorMosaicFromFile = (figure, url, options = {}) => {
-    const animated = options.animated !== false;
-    return fetch(url)
-      .then((response) => {
-        if (!response.ok) throw new Error("SVG-орнамент не завантажився");
-        return response.text();
-      })
-      .then((text) => {
-        const doc = new DOMParser().parseFromString(text, "image/svg+xml");
-        if (doc.querySelector("parsererror")) throw new Error("SVG-орнамент пошкоджений");
-        const svg = doc.documentElement;
-        if (!svg || svg.nodeName.toLowerCase() !== "svg") throw new Error("Це не SVG-файл");
-        // Санітизація перед вставкою в живий DOM: лишаємо лише контури.
-        // DOMParser не виконує вміст, але після figure.append(svg) скрипти
-        // та inline-обробники оживають — прибираємо їх одразу.
-        svg.querySelectorAll("script").forEach((el) => el.remove());
-        svg.querySelectorAll("*").forEach((el) => {
-          for (const attr of [...el.attributes]) {
-            if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
-          }
-        });
-        const cubes = svg.querySelectorAll("path");
-        if (cubes.length === 0) throw new Error("SVG-орнамент без елементів");
-        svg.classList.add("doneck-mosaic__vector");
-        svg.setAttribute("aria-hidden", "true");
+  // Векторний варіант: точна геометрія трасується офлайн з 2K-апскейлу
+  // орнаменту (assets/images/doneck-vyshyvanka.svg); скрипт лише завантажує
+  // файл (один на всі фігури), додає класи і затримки появи. Будь-який
+  // збій — статичний SVG звичайним <img>.
+  const mountVectorMosaic = (figure, animated) => {
+    const url = figure.dataset.mosaicVector;
+    return loadMosaicTemplate(url).then((svg) => {
+      if (svg.isConnected) {
+        // Шаблон уже живе в першій фігурі цього URL — чіпляємо клон.
+        const clone = svg.cloneNode(true);
+        figure.append(clone);
+        if (animated) applyMosaicDelays(clone.querySelectorAll("path"), mosaicMeasuredCache.get(url));
+        else figure.classList.add("is-static");
+      } else {
+        // Перша фігура цього URL: вставляємо сам шаблон і міряємо відстані тут.
         figure.append(svg);
         if (animated) {
-          assignVectorDelays(svg, cubes);
+          const measured = measureRadialDistances(svg, svg.querySelectorAll("path"));
+          mosaicMeasuredCache.set(url, measured);
+          applyMosaicDelays(svg.querySelectorAll("path"), measured);
         } else {
           // Статичний орнамент: показуємо все одразу, без спостереження
           figure.classList.add("is-static");
         }
-        return true;
-      });
+      }
+      return true;
+    });
   };
 
   // Резервний варіант за будь-якого збою: SVG звичайним зображенням —
@@ -810,15 +982,13 @@
   mosaicFigures.forEach((figure) => {
     const url = figure.dataset.mosaicVector;
     if (!url) return;
-    if (!animatedMosaic) {
-      // Статичний орнамент: без анімації і спостереження за секцією
-      buildVectorMosaicFromFile(figure, url, { animated: false }).catch(() => injectMosaicFallbackImage(figure, url));
-      return;
-    }
-    buildVectorMosaicFromFile(figure, url)
+    mountVectorMosaic(figure, animatedMosaic)
       .then(() => {
+        if (!animatedMosaic) return;
         const target = mosaicTarget(figure);
-        if (figure.hasAttribute("data-mosaic-reversible")) mosaicReversible.add(target);
+        if (figure.hasAttribute("data-mosaic-reversible")) {
+          mosaicReversible.add(target);
+        }
         const figures = mosaicSections.get(target) || [];
         if (figures.length === 0) {
           mosaicSections.set(target, figures);

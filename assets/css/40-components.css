@@ -395,7 +395,13 @@
   height: 100%;
 }
 
-.doneck-time__icon-logo .doneck-mosaic__vector {
+/* Тінь лише на зібраній або статичній мозаїці (складений селектор: обидва
+   класи стоять на одному елементі). Поки хвиля анімує непрозорість кубів,
+   фільтр змушував би браузер пере-растеризувати весь SVG на кожному кадрі,
+   тож на час розбирання — за межами в'юпорта — тінь знімається; під час
+   збірки куби з'являються з тінню, як і в статичному дизайні. */
+.doneck-time__icon-logo.doneck-mosaic.is-assembled .doneck-mosaic__vector,
+.doneck-time__icon-logo.doneck-mosaic.is-static .doneck-mosaic__vector {
   filter: drop-shadow(0 1px 1.2px rgba(0, 0, 0, 0.22));
 }
 
@@ -1610,19 +1616,6 @@
        окремим правилом нижче */
     .doneck-heritage__composition-item.item-3 {
       align-self: stretch;
-    }
-
-    .doneck-heritage__copy {
-      width: 100%;
-      padding-inline: 0;
-      background: transparent;
-      transform: translateX(var(--scene-x-negative, -34px));
-    }
-
-    .doneck-heritage__visual {
-      width: min(70vw, 390px);
-      /*margin: 2rem 0 0;*/
-      clip-path: inset(0 var(--scene-mask, 4%) 0 0);
     }
   }
 

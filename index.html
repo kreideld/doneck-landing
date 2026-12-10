@@ -29,6 +29,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+    <!-- Розігрів @import-частин styles.css паралельно: сам каскад не змінюється,
+         але 5 файлів стартують одночасно, а не водоспадом один за одним. -->
+    <link rel="preload" as="style" href="./assets/css/00-reset.css" />
+    <link rel="preload" as="style" href="./assets/css/10-tokens.css" />
+    <link rel="preload" as="style" href="./assets/css/20-base.css" />
+    <link rel="preload" as="style" href="./assets/css/30-layout.css" />
+    <link rel="preload" as="style" href="./assets/css/40-components.css" />
     <link rel="stylesheet" href="./assets/css/styles.css" />
     <link rel="manifest" href="./site.webmanifest" />
     <link rel="icon" href="./assets/favicon/kleynod-favicon.png" type="image/png" sizes="109x110" />
@@ -46,7 +53,7 @@
         <div class="doneck-container doneck-hero__content">
           <div class="doneck-hero" id="hero">
             <div class="doneck-hero__brand-line">
-              <img class="doneck-hero__logo" src="./assets/images/logo.webp" alt="DONECK" width="133" height="17" loading="lazy" />
+              <img class="doneck-hero__logo" src="./assets/images/logo.webp" alt="DONECK" width="358" height="42" fetchpriority="high" />
             </div>
             <!--<div class="doneck-hero__message" data-parallax="layer">
               <img class="doneck-hero__brand reveal" src="./assets/images/header-brand.webp" alt="DONECK by Kleynod" loading="lazy" />
@@ -65,12 +72,12 @@
               <div class="doneck-ornament__composition" data-scroll-item data-ornament-flight>
                 <div class="doneck-ornament__stage" aria-hidden="true">
                   <span class="doneck-ornament__anchor doneck-ornament__anchor--start" data-ornament-anchor="start" aria-hidden="true">
-                    <img class="doneck-ornament__logo" src="./assets/images/doneck-ornament-bg-shadow-logo.webp" alt="" width="273" height="273" loading="lazy" data-ornament-logo />
+                    <img class="doneck-ornament__logo" src="./assets/images/doneck-ornament-bg-shadow-logo.webp" alt="" width="273" height="273" loading="lazy" decoding="async" data-ornament-logo />
                   </span>
                 </div>
                 <div class="doneck-ornament__composition-left">
                   <div class="doneck-ornament__composition-left-inner">
-                    <img class="doneck-ornament__composition-watch" src="./assets/images/doneck-ornament-watch.webp" alt="Годинник DONECK з орнаментом стели «Донецька область»" width="774" height="1112" loading="lazy" />
+                    <img class="doneck-ornament__composition-watch" src="./assets/images/doneck-ornament-watch.webp" alt="Годинник DONECK з орнаментом стели «Донецька область»" width="774" height="1112" loading="lazy" decoding="async" />
                     <span class="doneck-ornament__anchor doneck-ornament__anchor--end" data-ornament-anchor="end" aria-hidden="true"></span>
                   </div>
                 </div>
@@ -106,7 +113,7 @@
                   </noscript>
                 </figure>
                 <figure class="doneck-time__fact">
-                  <img src="./assets/images/doneck-time.webp" alt="" width="280" height="490" loading="lazy" />
+                  <img src="./assets/images/doneck-time.webp" alt="" width="940" height="1162" loading="lazy" decoding="async" />
                   <figcaption>
                     Амбасадоркою проєкту стала <strong>Валерія «Нава» Суботіна </strong> — українська журналістка, письменниця та ветеранка родом із Донеччини. Вона захищала Маріуполь під час російської облоги, була в пресслужбі «Азову» на
                     «Азовсталі» та провела майже рік у російському полоні.
@@ -126,7 +133,7 @@
               <h3 class="doneck-section-sub-title reveal reveal--soft" data-delay="160">час гартує пам'ять</h3>
               <div class="doneck-heritage__composition">
                 <div class="doneck-heritage__composition-item item-1">
-                  <img src="./assets/images/doneck-heritage-valeria-1.webp" alt="Збережена спадщина — Донеччина" loading="lazy" />
+                  <img src="./assets/images/doneck-heritage-valeria-1.webp" alt="Валерія «Нава» Суботіна — амбасадорка проєкту" width="940" height="1162" loading="lazy" decoding="async" />
                 </div>
                 <div class="doneck-heritage__composition-item item-2">
                   <p class="reveal reveal--soft">
@@ -143,7 +150,7 @@
                       <img class="doneck-mosaic__fallback" src="./assets/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
                     </noscript>
                   </figure>
-                  <img src="./assets/images/doneck-heritage-watch-3.webp" alt="Годинник Kleynod «Донеччина — Збережена спадщина» на сірому шкіряному ремінці" width="668" height="1038" loading="lazy" />
+                  <img src="./assets/images/doneck-heritage-watch-3.webp" alt="Годинник Kleynod «Донеччина — Збережена спадщина» на сірому шкіряному ремінці" width="668" height="1038" loading="lazy" decoding="async" />
                   <a class="doneck-buy-btn" href="/watches/kd-135-524-donechchyna-zberezhena-spadshhyna/">купити</a>
                 </div>
               </div>
@@ -160,7 +167,7 @@
                       <img class="doneck-mosaic__fallback" src="./assets/images/doneck-vyshyvanka.svg" alt="" width="672" height="666" loading="lazy" />
                     </noscript>
                   </figure>
-                  <img src="./assets/images/doneck-heritage-watch-4.webp" alt="Годинник Kleynod «Донеччина — Збережена спадщина» на сталевому міланському браслеті" width="668" height="1008" loading="lazy" />
+                  <img src="./assets/images/doneck-heritage-watch-4.webp" alt="Годинник Kleynod «Донеччина — Збережена спадщина» на сталевому міланському браслеті" width="668" height="1008" loading="lazy" decoding="async" />
                   <a class="doneck-buy-btn" href="/watches/kd-235-524-donechchyna-zberezhena-spadshhyna/">купити</a>
                 </div>
                 <div class="doneck-heritage__composition-item item-2">
@@ -173,7 +180,7 @@
                   <p class="reveal reveal--soft" data-delay="150">Він нагадує: дім завжди поруч. Донецьк — це Україна.</p>
                 </div>
                 <div class="doneck-heritage__composition-item item-1">
-                  <img src="./assets/images/doneck-heritage-valeria-2.webp" alt="Збережена спадщина — Донеччина" loading="lazy" />
+                  <img src="./assets/images/doneck-heritage-valeria-2.webp" alt="Валерія «Нава» Суботіна — амбасадорка проєкту" width="940" height="1162" loading="lazy" decoding="async" />
                 </div>
               </div>
             </div>
@@ -188,7 +195,7 @@
               <h3 class="doneck-section-sub-title reveal">Пальма Мерцалова</h3>
               <div class="doneck-palm__composition">
                 <figure class="doneck-palm__visual">
-                  <img src="./assets/images/doneck-palm.webp" alt="Гравіювання та індивідуальний номер на задній кришці годинника DONECK" width="480" height="340" loading="lazy" />
+                  <img src="./assets/images/doneck-palm.webp" alt="Гравіювання та індивідуальний номер на задній кришці годинника DONECK" width="1044" height="808" loading="lazy" decoding="async" />
                 </figure>
                 <div class="doneck-palm__copy doneck-text-section">
                   <p class="reveal reveal--soft">Найдорожче носимо найближче.</p>
@@ -212,7 +219,7 @@
                 </video>
                 <button class="doneck-video-player__button" type="button" aria-label="Відтворити відео про елементи годинника" aria-pressed="false">
                   <span class="doneck-video-player__label"> Кожен Елемент Важливий </span>
-                  <img class="doneck-play-icon" src="./assets/images/play.webp" data-active-src="./assets/images/play-active.webp" alt="" width="200" height="260" aria-hidden="true" />
+                  <img class="doneck-play-icon" src="./assets/images/play.webp" data-active-src="./assets/images/play-active.webp" alt="" width="300" height="390" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -226,21 +233,21 @@
             <h2 class="doneck-details__title doneck-sub-container reveal">Дорога додому</h2>
             <div class="doneck-details__wrapper reveal" data-drag-scroller role="region" aria-label="Особливості годинника" tabindex="0">
               <article class="doneck-detail-card">
-                <img src="./assets/images/detail-1.webp" alt="Індивідуальний номер на задній кришці" width="480" height="340" loading="lazy" />
+                <img src="./assets/images/detail-1.webp" alt="Індивідуальний номер на задній кришці" width="914" height="648" loading="lazy" decoding="async" />
                 <div class="doneck-detail-card__copy">
                   <p>У багатьох із нас є те саме фото. Позаду — стела «Донецька область». Попереду — дім.</p>
                   <p>Хтось фотографувався тут, повертаючись із навчання. Хтось — коли віз дітей на літо до бабусі. Хтось уперше їхав на схід, а хтось прощався перед довгою розлукою.</p>
                 </div>
               </article>
               <article class="doneck-detail-card">
-                <img src="./assets/images/detail-2.webp" alt="Безель із написом DONECK" width="475" height="340" loading="lazy" />
+                <img src="./assets/images/detail-2.webp" alt="Безель із написом DONECK" width="914" height="648" loading="lazy" decoding="async" />
                 <div class="doneck-detail-card__copy">
                   <p>Одна стела — тисячі історій. І в кожній вона означала одне: ти майже вдома.</p>
                   <p>Сьогодні до неї не доїхати. Але дорога нікуди не зникла. Вона живе в пам'яті — і тепер у годиннику, який можна взяти із собою, куди б не завів шлях.</p>
                 </div>
               </article>
               <article class="doneck-detail-card">
-                <img src="./assets/images/detail-3.webp" alt="Графічний силует ракети на циферблаті" width="475" height="340" loading="lazy" />
+                <img src="./assets/images/detail-3.webp" alt="Графічний силует ракети на циферблаті" width="914" height="648" loading="lazy" decoding="async" />
                 <div class="doneck-detail-card__copy">
                   <p>Цей годинник — спосіб тримати дім поруч: на зап'ясті, щодня, у кожній хвилині.</p>
                 </div>
@@ -267,9 +274,9 @@
                 <p class="reveal reveal--soft" data-delay="280">Спадщина — це передусім образи, що живуть у пам'яті. Стела «Донецька область». Пальма Мерцалова. Донецьк, шахти, степ. Візуальний код регіону, який упізнаєш без підпису.</p>
               </header>
               <figure class="doneck-esthetics__scene doneck-esthetics__scene--fire" data-scroll-item>
-                <img class="doneck-esthetics__background" src="./assets/images/doneck-heritage-footer-bg.webp" alt="Час гартує пам'ят. Час гартує пам'ять" width="2816" height="1536" loading="lazy" />
+                <img class="doneck-esthetics__background" src="./assets/images/doneck-heritage-footer-bg.webp" alt="Час гартує пам'ять" width="2860" height="1986" loading="lazy" decoding="async" />
                 <div class="doneck-esthetics__watch">
-                  <img src="./assets/images/doneck-heritage-footer.webp" alt="Збережена спадщина" width="552" height="914" loading="lazy" />
+                  <img src="./assets/images/doneck-heritage-footer.webp" alt="Годинник колекції «Донеччина — Збережена спадщина»" width="964" height="670" loading="lazy" decoding="async" />
                   <a class="doneck-buy-btn" href="/watches/kd-135-524-donechchyna-zberezhena-spadshhyna/">купити</a>
                 </div>
               </figure>

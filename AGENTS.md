@@ -235,8 +235,11 @@ markup.
 - Reveal animation uses IntersectionObserver with threshold `0.08` and bottom
   root margin `-6%`. Mobile content begins partially visible so failed or late
   observation never makes text disappear.
-- Heritage scenes (`#code`, `#code-2`): copy slides in horizontally while an
-  image mask opens (`--scene-x-negative`, `--scene-mask`).
+- Heritage scenes (`#code`, `#code-2`): copy and composition enter through
+  `.reveal` / `.reveal--soft` entrances on `.doneck-heritage__composition-item`.
+  The former per-frame `--scene-x-negative` / `--scene-mask` writers for these
+  sections were removed (no remaining consumers); `[data-scroll-scene]` stays
+  on the sections as a stable hook for the WordPress theme.
 - «Пальма Мерцалова» (`#history`): copy enters from the right with a mask; on
   mobile the engraved case-back image rises into place.
 - The esthetics figure (`[data-scroll-item]` in `#esthetics`) computes its own
